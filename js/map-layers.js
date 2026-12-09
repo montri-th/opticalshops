@@ -104,7 +104,7 @@ export function installNeighborhoodLayers(map, geojson, {onSelect} = {}) {
     current = buildAreaModel(rows, geojson);
     const focus = new Set(selectedId ? [selectedId] : focusIds);
     const focusMode = focus.size > 0;
-    for (const a of current.areas) { a.focused = !focusMode || focus.has(a.id); a.quiet = focusMode && !focus.has(a.id); }
+    for (const a of current.areas) { a.focused = !focusMode || focus.has(a.id); a.quiet = focusMode && !focus.has(a.id); a.inFocus = focusMode && focus.has(a.id); }
     const features = current.areas.map(a => ({
       type: 'Feature', id: a.id, geometry: a.feature.geometry,
       properties: {id: a.id, name: a.name, brands: a.brands, pos: a.pos, state: a.state, fill: a.fill, filled: a.focused ? 1 : 0, quiet: a.quiet ? 1 : 0, selected: a.id === selectedId || (focusIds.includes(a.id) && !selectedId) ? 1 : 0},
@@ -136,16 +136,19 @@ export function installNeighborhoodLayers(map, geojson, {onSelect} = {}) {
  * own class, zoom window and wording).
  */
 export function installNeighborhoodLabels(map, container, options = {}) {
-  return installAreaLabels(map, container, {className: 'neighborhood-label', hostId: 'neighborhood-labels', hostLabel: 'ย่านบนแผนที่', minZoom: 11.5, maxZoom: Infinity, quietMinZoom: QUIET_LABEL_MIN_ZOOM, verb: 'กดเพื่อสำรวจย่าน', ...options});
+  return installAreaLabels(map, container, {className: 'neighborhood-label', hostId: 'neighborhood-labels', hostLabel: 'ย่านบนแผนที่', minZoom: 11.5, maxZoom: Infinity, quietMinZoom: QUIET_LABEL_MIN_ZOOM, focusMinZoom: FOCUS_LABEL_MIN_ZOOM, verb: 'กดเพื่อสำรวจย่าน', ...options});
 }
 
 /**
  * About 340 registry neighbourhoods hold optical shops (Luxury Brands had ten), so the labels of the quiet ones wait for a
- * closer zoom: a focused or selected neighbourhood is named from `minZoom`, a quiet one from `quietMinZoom`.
+ * closer zoom: a neighbourhood is named from `minZoom`, a quiet one from `quietMinZoom`. The three of the first view can
+ * lie 15 km apart, so the 3D frame that holds them all can open below z11.5 on a short window (z11.3 at 1536 × 784 on
+ * montri-th.github.io, 2026-12-09): a focused neighbourhood is named from `focusMinZoom`.
  */
 export const QUIET_LABEL_MIN_ZOOM = 13.2;
+export const FOCUS_LABEL_MIN_ZOOM = 9.5;
 
-export function installAreaLabels(map, container, {onSelect, reservedBottom = () => 0, className = 'area-label', hostId = 'area-labels', hostLabel = 'พื้นที่บนแผนที่', minZoom = 0, maxZoom = Infinity, quietMinZoom = minZoom, verb = 'กดเพื่อสำรวจ', detailZoomClass = true} = {}) {
+export function installAreaLabels(map, container, {onSelect, reservedBottom = () => 0, className = 'area-label', hostId = 'area-labels', hostLabel = 'พื้นที่บนแผนที่', minZoom = 0, maxZoom = Infinity, quietMinZoom = minZoom, focusMinZoom = minZoom, verb = 'กดเพื่อสำรวจ', detailZoomClass = true} = {}) {
   const host = document.createElement('div');
   host.id = hostId;
   host.className = 'area-labels';
@@ -171,11 +174,11 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
     const placed = [];
     const zoom = map.getZoom();
     if (detailZoomClass) panel.classList.toggle('is-detail-zoom', zoom >= FILL_MAX_ZOOM);
-    const inWindow = zoom >= minZoom && zoom < maxZoom;
+    const inWindow = zoom >= minZoom && zoom < maxZoom, focusWindow = zoom >= Math.min(minZoom, focusMinZoom) && zoom < maxZoom;
     const candidates = [];
     for (const e of labels) {
       const p = map.project(e.center);
-      if (e.visible && inWindow && (!e.quiet || zoom >= quietMinZoom) && p.x > 0 && p.x < width && p.y > 48 && p.y < height) candidates.push([e, p]);
+      if (e.visible && (e.inFocus ? focusWindow : inWindow) && (!e.quiet || zoom >= quietMinZoom) && p.x > 0 && p.x < width && p.y > 48 && p.y < height) candidates.push([e, p]);
       else show(e, false);
     }
     const unsized = candidates.filter(([e]) => !e.size);
@@ -186,7 +189,15 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
     for (const [e, p] of candidates) {
       const [w, h] = e.size;
       let position = null;
-      for (const [dx, dy] of OFFSETS) {
+      // An area smaller on screen than its label is named above (or below) it, never on top of its own pins.
+      let offsets = OFFSETS;
+      if (e.bounds) {
+        const ys = e.bounds.map(c => map.project(c).y), top = Math.min(...ys), bottom = Math.max(...ys);
+        // Stacked above first (in a pitched view the pins spread down and around the area), then below.
+        const above = k => [0, top - h / 2 - 8 - k * (h + 6) - p.y], below = k => [0, bottom + h / 2 + 8 + k * (h + 6) - p.y];
+        if (bottom - top < h * 2.5) offsets = [above(0), above(1), above(2), below(0), below(1), ...OFFSETS];
+      }
+      for (const [dx, dy] of offsets) {
         const x = p.x + dx, y = p.y + dy;
         const box = {left: x - w / 2 - 4, right: x + w / 2 + 4, top: y - h / 2 - 3, bottom: y + h / 2 + 3};
         if (box.left < 4 || box.right > width - 4 || box.top < 48 || box.bottom > height || placed.some(b => overlaps(box, b)) || chrome.some(b => overlaps(box, b))) continue;
@@ -221,9 +232,11 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
       button.setAttribute('aria-pressed', String(a.id === selectedId));
       if (a.state === 'measured_zero') { button.classList.add('is-zero'); }
       button.onclick = () => onSelect?.(a.id);
-      const center = a.feature ? featureBounds(a.feature, LngLatBounds).getCenter().toArray() : [a.longitude, a.latitude];
+      const box = a.feature ? featureBounds(a.feature, LngLatBounds) : null;
+      const center = box ? box.getCenter().toArray() : [a.longitude, a.latitude];
+      const bounds = box ? [[box.getWest(), box.getSouth()], [box.getEast(), box.getSouth()], [box.getEast(), box.getNorth()], [box.getWest(), box.getNorth()]] : null;
       host.append(button);
-      labels.push({button, center, visible, quiet: Boolean(a.quiet) && a.id !== selectedId});
+      labels.push({button, center, bounds, visible, quiet: Boolean(a.quiet) && a.id !== selectedId, inFocus: Boolean(a.inFocus) || a.id === selectedId});
     }
     schedule();
   }

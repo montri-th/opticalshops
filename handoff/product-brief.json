@@ -2,7 +2,7 @@
   "schemaVersion": "1.3.0",
   "documentType": "product-brief",
   "productId": "citymeter-optical-shops",
-  "productVersion": "0.1.0",
+  "productVersion": "0.1.1",
   "updatedOn": "2026-12-09",
   "datasetCheckedOn": "2026-10-25",
   "language": "th-TH",
@@ -14,7 +14,7 @@
   "repository": "https://github.com/montri-th/opticalshops",
   "liveUrl": "https://montri-th.github.io/opticalshops/",
   "citymeterPagesUrl": "https://citymeter.pages.dev/opticalshops/",
-  "cacheTag": "20261209-r1",
+  "cacheTag": "20261209-r2",
   "shell": {
     "name": "citymeter-shell",
     "version": "0.6.9"

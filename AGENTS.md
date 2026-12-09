@@ -38,6 +38,11 @@ This repository is CityMETER · Luxury Brands 0.8.4 (montri-th/luxurybrands) car
 - On citymeter.pages.dev the modules are also served from `/…/r/<digest>/` with a one-year cache (montri-th/citymeter-pages-deploy): never give a module an address relative to the page; keep data fetches relative (`data/…`). That site sends a Content-Security-Policy: a new outside host must be added there first.
 - Since release 0.1.0 (citymeter-shell 0.6.9; owner 2026-12-09, VERBATIM above: “…ขอให้ทำแบบเดียวกันให้กับ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops …”) the dataset picker lists Optical Shops (Location, as the dataset registry groups `research.TH.optical`, read 2026-12-09, with English), so the picker on this page matches the 22 demos of the hub. 0.6.9 differs from 0.6.8 only in `js/shell/datasets.js`, its manifest and `tests/shell.test.js`.
 
+## Releases
+
+- 0.1.0 (2026-12-09, cache tag `20261209-r1`): the first release.
+- 0.1.1 (2026-12-09, cache tag `20261209-r2`): on montri-th.github.io at 1536 × 784 the first view opened at z11.3 and the three neighbourhood labels did not show (they began at z11.5), and once shown they stood on their own pins. A focused neighbourhood is now named from z9.5 (`FOCUS_LABEL_MIN_ZOOM`), and an area smaller on screen than its label is named above it, stacked, then below (`installAreaLabels`); quiet labels still wait for z13.2.
+
 ## Release checklist
 
 1. `npm test` (136 tests at 0.1.0).
