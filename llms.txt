@@ -1,0 +1,26 @@
+# CityMETER · Optical Shops
+
+> Optical shops across Thailand by brand, venue and neighbourhood: 3,146 outlets that their sources still list (3,213 research-master records; 67 under review), 470 distinct brands, 77 provinces, 231 venues (shopping centres, hypermarkets, markets, community malls) and 342 neighbourhoods of the CityMETER central neighbourhood registry. A Landometer CityMETER demo built from CityMETER · Luxury Brands 0.8.4, release 0.1.0 (2026-12-09), Thai with an English reading (?lang=en). Research master read 2026-12-09; data checked to 2026-10-25. Not production; not a census.
+
+What one figure means:
+- outlet (สาขา) = one record of the research master tab 02_STORES that its source (an official retailer locator, an association member directory, a manufacturer stockist list or a mall directory) still lists, with a named province — the master's own count rule. Not a field-verified open shop.
+- brand (แบรนด์) = distinct brand label; an independent shop counts as one brand (307 of the 470).
+- point = the source's own point (2,509), the host complex point the master records (123) or the point of the CityMETER venue the official listing names (44; owner rule of 2026-11-29). A host or venue point is a reference, never the shop's entrance. 470 outlets have no point: they stay in their province's counts and in the table.
+- neighbourhood (ย่าน) = a draft outline of the CityMETER central neighbourhood registry, as CityMETER · Commercial District publishes it (code CMN-TH-…); membership by point-in-polygon; not an administrative boundary. Registry names are drafts with no English.
+- colour = the LDS 0.9.7 count scale, all 41 samples by rank among the values on screen; 0 is a measured zero, never missing.
+
+Snapshot (fixtures, recompute from data/optical.json):
+- The three neighbourhoods with most brands — วงแหวนรามอินทรา (Fashion Island), ราชประสงค์–ชิดลม, สยาม — hold 35 of 470 brands (7%) in 64 of 3,146 outlets.
+- The venues with most brands: แฟชั่นไอส์แลนด์ 17, เซ็นทรัลเวิลด์ 13, เซ็นทรัล พระราม2 10.
+- Bangkok: 672 outlets, 130 brands. Top Charoen alone lists 1,694 outlets (54%).
+
+Never infer sales, footfall, income or demand from shop presence. Public access to a listing is not a redistribution right.
+
+Deep links (https://montri-th.github.io/opticalshops/ or https://citymeter.pages.dev/opticalshops/):
+- ?at={province code} — e.g. BKK, CMI, PKT (production codes)
+- ?at=BKK&f.neighborhood={CMN-TH code} — a neighbourhood, e.g. CMN-TH-636BC89A7A (วงแหวนรามอินทรา)
+- ?e=venue:{venue id} — a venue, e.g. SC-000337 (แฟชั่นไอส์แลนด์)
+- ?e=store:{outlet id} — an outlet (OPL-…)
+- f.segment, f.channel, f.search, f.cohort (listed · all · review), view, v3d, cam; lang=en
+
+Files: data/optical.json (rows, centers, meta), data/neighborhoods.geojson, data/provinces.geojson, DATA_METHOD.md, PRODUCT_STATEMENT.md, docs/NEIGHBORHOOD_METHOD.md.

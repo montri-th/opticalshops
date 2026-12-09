@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.3.0",
+  "documentType": "product-brief",
+  "productId": "citymeter-optical-shops",
+  "productVersion": "0.1.0",
+  "updatedOn": "2026-12-09",
+  "datasetCheckedOn": "2026-10-25",
+  "language": "th-TH",
+  "languages": [
+    "th",
+    "en"
+  ],
+  "productName": "CityMETER · Optical Shops",
+  "repository": "https://github.com/montri-th/opticalshops",
+  "liveUrl": "https://montri-th.github.io/opticalshops/",
+  "citymeterPagesUrl": "https://citymeter.pages.dev/opticalshops/",
+  "cacheTag": "20261209-r1",
+  "shell": {
+    "name": "citymeter-shell",
+    "version": "0.6.9"
+  },
+  "builtFrom": {
+    "repository": "https://github.com/montri-th/luxurybrands",
+    "productVersion": "0.8.4",
+    "commit": "8f911ce45ff2978cea73ed35a912ac709203bd6f"
+  },
+  "registry": {
+    "datasetId": "research.TH.optical",
+    "datasetGroup": "Location",
+    "readOn": "2026-12-09",
+    "productDatasetId": null,
+    "codecDataset": "opticalShops (proposal; production has no optical dataset yet)"
+  },
+  "ownerRequest": {
+    "on": "2026-12-09T16:34:00+07:00",
+    "verbatim": "จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว ใน https://montri-th.github.io/luxurybrands และไฟล์แนบ ขอให้ทำแบบเดียวกันให้กับ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops ข้อมูลของ Optical shops ใช้ที่ https://docs.google.com/spreadsheets/d/1toKXgVX3CZsiBMraSTa1HFGjRV_DM7h3AM0h5fmcbrI/edit?gid=101#gid=101",
+    "note": "The attachment did not reach the session that built 0.1.0."
+  },
+  "productStatement": "PRODUCT_STATEMENT.md",
+  "job": "ถ้าจะเปิดร้านแว่นที่นี่ จะอยู่ข้างใคร — see which optical brands already stand in a neighbourhood or venue before choosing a site",
+  "rowScopes": {
+    "rows": "the focused selection: pins, counters, table",
+    "scopeRows": "filters before any area selection: the first finding's denominator, the choropleth, the charts, exclusive/shared",
+    "cohorts": {
+      "listed": 3146,
+      "review": 67,
+      "default": "listed"
+    }
+  },
+  "firstAha": {
+    "rule": "share of distinct brands held by the three registry neighbourhoods with most brands (union, a brand counted once), per selection",
+    "fixtures": {
+      "areas": [
+        "CMN-TH-636BC89A7A",
+        "CMN-TH-X19C4E42927",
+        "CMN-TH-0001"
+      ],
+      "names": [
+        "วงแหวนรามอินทรา",
+        "ราชประสงค์–ชิดลม",
+        "สยาม"
+      ],
+      "brands": 35,
+      "totalBrands": 470,
+      "outlets": 64,
+      "totalOutlets": 3146
+    },
+    "camera": "city preset (pitch 56, bearing 28) framing the three, the bottom edge above the legend (pitchedPadding)"
+  },
+  "data": {
+    "master": {
+      "title": "CityMETER Optical Shops Thailand — Research Master",
+      "url": "https://docs.google.com/spreadsheets/d/1toKXgVX3CZsiBMraSTa1HFGjRV_DM7h3AM0h5fmcbrI/edit",
+      "tab": "02_STORES",
+      "exportSha256": "265dab6963e61a8c33f9157135eba09a59b7afd1c3c5c6881271c9f2678b2085",
+      "exportedOn": "2026-12-09"
+    },
+    "files": {
+      "data/optical.json": "6deeed92b946fcbb6ec6ef87a2d9a229498ed4869f2046cf270b4030124f4db8",
+      "data/neighborhoods.geojson": "3b24dcca712650ddf7352b5b003e24d6e165125229c4a786b3f2bc2f8abc6341",
+      "data/provinces.geojson": "061f74d884c76ea0f460913dd2d93ccb0ea8e79fb8f371711ffdcc765892c1d7",
+      "data/venue-buildings.geojson": "c7c27842a1be71ff120b956519d5196f67ea00135040027a880955d899e87ac7",
+      "data/brand-logos.json": "fb65d9997ac596d76f023ca183912c0e0cf758b1c2b2368a517cae84c272ed87",
+      "data/venue-logos.json": "486515df2d388f885fd99c7208546618151bad18e742b8f81cd95341c4903aa2",
+      "assets/brand-logos.svg": "743cf9ce448f3877eb40f39f6e0ab1de94c4009edb0c80f44310a32af5193e43"
+    },
+    "counts": {
+      "records": 3213,
+      "listed": 3146,
+      "review": 67,
+      "listedPlaced": 2676,
+      "placedBy": {
+        "own": 2509,
+        "host": 123,
+        "venue": 44
+      },
+      "listedBrands": 470,
+      "provinces": 77,
+      "venues": 231,
+      "neighbourhoods": 342,
+      "listedInNeighbourhoods": 788,
+      "brandLogos": 57,
+      "outletsWithBrandLogo": 2670,
+      "venueLogos": 77
+    },
+    "method": "DATA_METHOD.md · docs/NEIGHBORHOOD_METHOD.md"
+  },
+  "visualSystem": {
+    "lds": "0.9.7 (v0.9.7-owner.1, standalone-0.9.7-r1, color-srgb-10)",
+    "scale": "count, all 41 samples by rank, scaleVersion 4ff5c1fb4be71ecd13c48685b38371b528bcd4ce369ce964a75354c2eb4d0980, identical HEX on both themes",
+    "categorical": "series 1–6 for the six shop groups"
+  },
+  "invariants": [
+    "one pin per research-master outlet row; never aggregated; coordinates never moved (screen displacement only)",
+    "a host or venue point is a reference, never the shop's position",
+    "an outlet without a point stays in its province's counts and in the table; it is never a neighbourhood's zero",
+    "distinct brands are never summed across areas",
+    "neighbourhoods and venues are joined by id or point-in-polygon only, never by name",
+    "missing is never zero; zero is a measured fact"
+  ],
+  "openDecisions": [
+    {
+      "id": "rights-points",
+      "question": "Publish outlet points (237 of them from Google Maps records) or counts only?",
+      "default": "points published as in Luxury Brands, under the owner's request of 2026-12-09",
+      "options": [
+        "keep as is",
+        "drop the Google Maps points (rows keep their counts)",
+        "counts per neighbourhood and province only"
+      ]
+    },
+    {
+      "id": "product-dataset-id",
+      "question": "A production dataset id for optical shops (R01_DATASETS product_dataset_id is empty)",
+      "default": "none; the codec writes no d"
+    },
+    {
+      "id": "audience",
+      "question": "Which user group to test first (PRODUCT_STATEMENT.md §2)",
+      "default": "untested hypotheses"
+    }
+  ],
+  "delivery": {
+    "githubPages": "https://montri-th.github.io/opticalshops/",
+    "citymeterPages": "https://citymeter.pages.dev/opticalshops/ through montri-th/citymeter-pages-deploy",
+    "verification": "handoff/VERIFICATION.md",
+    "commands": {
+      "test": "npm test",
+      "liveBytes": "npm run verify:live",
+      "handoff": "npm run handoff:manifest"
+    }
+  }
+}

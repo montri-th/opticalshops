@@ -1,0 +1,365 @@
+{
+  "version": "2026-12-09-r1",
+  "createdOn": "2026-12-09",
+  "count": 57,
+  "publicationBasis": {
+    "kind": "user_requested_brand_identity_display",
+    "scope": "Identify brands in the owner-requested public CityMETER Optical Shops demo: pins, lists and details.",
+    "rightsStatement": "Brand marks remain the property of their owners. Identification in this owner-requested demo does not imply endorsement or a trademark licence."
+  },
+  "transformation": "Original approved logo bytes embedded unchanged as an SVG image data URI on a backing plate: 38 on LDS surface-soft stone #E5E9E6, 10 on white #FFFFFF (opaque white sources), 9 on dark #182327. No recolouring, inversion, cropping or tracing.",
+  "outputs": [
+    {
+      "path": "assets/brand-logos.svg",
+      "sha256": "743cf9ce448f3877eb40f39f6e0ab1de94c4009edb0c80f44310a32af5193e43",
+      "bytes": 3271638
+    }
+  ],
+  "inputs": [
+    {
+      "id": "OPB-9eed7eebac66b1",
+      "sha256": "83a35461347708bee4440d3fb7ca4fb725a89c0312e74054cffd162b439f1ced",
+      "bytes": 14740,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-d47118203dafca",
+      "sha256": "c95c36fda7b1349fa407c801f2e1cda396d64e3dd6dee21fc58989bccce992a7",
+      "bytes": 33385,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-67301798509dd6",
+      "sha256": "82a695129454c393f99138158ee83d3437b5e2d91f383ea956aa33ae8c508792",
+      "bytes": 2638,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-f9fa7ef304762a",
+      "sha256": "4feb5763b671fa9cbb67efb97d7ce6400ed3fd5c4b4ad06947247c8e7bec9e4b",
+      "bytes": 11479,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-401d9b5373c025",
+      "sha256": "61130448640931d94b1a6f1b9c65b12a560cb3912074a4185bfd2191fa94efb2",
+      "bytes": 2930,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-99cc12ece01728",
+      "sha256": "0b1ff7443bf2fc894cc12f437b27a3e2b70dae137eabac5d737601ebd73be11f",
+      "bytes": 1543,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-da4f111810377b",
+      "sha256": "e53066084fd6e9597b4ab878fc6ac43c6e847c044e09d589657f3c79d41a21e4",
+      "bytes": 5225,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-d995b3f022ada0",
+      "sha256": "babd3b1f36c6f5f045b0cad576de9ca1f5a5356c891bcc19347380152fa893ea",
+      "bytes": 8725,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-ff4d2856fcb261",
+      "sha256": "44fcc65a375d135e6d91bf2eae2057d34481f72d222c6dc7e45a594f2d106ac6",
+      "bytes": 59588,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-cc4d68a19901c9",
+      "sha256": "af77ad5e5310697920b0ecfa02bb2c11213b332ead60df165e23bd106ab52374",
+      "bytes": 9560,
+      "mime": "image/webp"
+    },
+    {
+      "id": "OPB-cce91ce13ea00c",
+      "sha256": "203ec461607e0c25046a4c547b34808d1f46ed6e3650f1f6f68295a73eb0dfec",
+      "bytes": 13547,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-6cc44e566eadc4",
+      "sha256": "20aeaeef82c4c1040c2165898d06735c7cb6fe8adb6880e506191cc32ad24e9e",
+      "bytes": 66152,
+      "mime": "image/webp"
+    },
+    {
+      "id": "OPB-7dfd980bd9a6ea",
+      "sha256": "f113be4b9d7f736c4ab9f9c78baf4023d1a1d2458b54c6306b492aed3246616e",
+      "bytes": 1733,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-5a79a070b1dba2",
+      "sha256": "e6148019bad2bc9000e48e571db54bbd65f321c3c4c1545cd893487acea0d6ba",
+      "bytes": 877196,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-add23a368c2a29",
+      "sha256": "b890d62ff461e70ded9d113fb2166d54f3b4cd96096181a8142c9022fd28116e",
+      "bytes": 4778,
+      "mime": "image/webp"
+    },
+    {
+      "id": "OPB-23d04dc816ed8d",
+      "sha256": "e24469e08f53283c2689f9f0aa3f440cbe7d1bbae56151f66fc07098912ea1b9",
+      "bytes": 20053,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-a73963751d646a",
+      "sha256": "2536c86b652a4962bd0c00ddcac22fd463b0d1ae975fd381bbcaa2e47a955c01",
+      "bytes": 30578,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-ea704e71e53a85",
+      "sha256": "29755f2fd796a30a75d68cdd3589e19bd35ff90d4620fe3d30095c11f2b4395e",
+      "bytes": 18368,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-b638c7796532c5",
+      "sha256": "00381023bd5383b96aadc074558759c86aa38bbd1575881c8bebc103678e17ef",
+      "bytes": 38905,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-2231d49ca19ebd",
+      "sha256": "446573397d9aa614a4e3b42274c4a64f9d2ce0811c0740f952f6ae58da407789",
+      "bytes": 4726,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-a21a50583726c1",
+      "sha256": "1ad951b643c7a6942764b53693161297fdfcd9398508780e25baa42d653e583b",
+      "bytes": 34211,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-85bc5d0d7febd5",
+      "sha256": "376c157bcca3fc68ea3cb052b7b188bfc0aec3d013ae3508714ebe9a22d3d02d",
+      "bytes": 4212,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-ae8db04f8c59e6",
+      "sha256": "185dc33110c2caaa99d9e3d694e75f723564cbba4a7442d37e9a49cdf359255e",
+      "bytes": 18929,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-b9da81cec8ba56",
+      "sha256": "0c6ee238405b405042d81b6ccaa933267de327b30e0ee03e8db9fd0ad899ede1",
+      "bytes": 16469,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-aa1d5ae4c0658d",
+      "sha256": "ce8ab9e8ffc318c773138c5e45634092d815967658323baa075d692a428f2105",
+      "bytes": 103720,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-16c9a1310a431a",
+      "sha256": "6685e3fe7224d915a765bf0e0910c3a2bae771793fce44f0f1d281ae3b11afdf",
+      "bytes": 5067,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-d8220f1f09d60d",
+      "sha256": "ac187689329e9f0fee981e9e948ca38ff4e692a3897eb4a28ecc4d5fc1e1934e",
+      "bytes": 28926,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-2782b1ca8eb935",
+      "sha256": "f9067ba65e4bf663e636d5d55e4ef7ef013077ea3fde6c1de43bdc1399869e88",
+      "bytes": 59391,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-9b04fe8334f1bb",
+      "sha256": "4bf3c55a4ce5e4d13b0c953e3e624844de432c737e2d2c20ab579f4eb6dddea5",
+      "bytes": 18433,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-12b1aa7dfe6ead",
+      "sha256": "9ae170ad269367d66ca741a96caeb4bedebfd4ca3b2fd249e8f16d0ae74cb1ec",
+      "bytes": 2567,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-a15ebc69a8ab42",
+      "sha256": "dfdd144933443a3900409cfeefdc11e99946b3abbbb6f3921e6691c06c701f26",
+      "bytes": 6084,
+      "mime": "image/webp"
+    },
+    {
+      "id": "OPB-c2b0cdb4ec9783",
+      "sha256": "6f684c906255d70185566f216b1ca78e8a03a4037e6147bc7b959826a23b02a1",
+      "bytes": 6307,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-7fc3fc21f0b11a",
+      "sha256": "57acff5db2ce4ec238e3c809109aa2559f64e78dc819e2036045ea4cd6efa60f",
+      "bytes": 4838,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-fe41349ff962c0",
+      "sha256": "6f6297a8044109bd6032b7575df962a615222fb9c9de10f1245711a52fe6b6ae",
+      "bytes": 22852,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-831cf85e7ca301",
+      "sha256": "7c823a23c3806b958ecb3acb662b56d8a9ce62fb35e4a4f38bc6e744283b0170",
+      "bytes": 94599,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-094077326c9f3b",
+      "sha256": "ed0f7ff426ec2b71dca2e72a2baf1d21cb777a57b18c5f49bb9a4d704c78d9d8",
+      "bytes": 33663,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-c49c9458c25b0c",
+      "sha256": "738324e47fd132cd1386046e1e1a687b580dbfeaaa239ccdf26114303b508a62",
+      "bytes": 37737,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-915dc175966dce",
+      "sha256": "00a9af556dde90f7261876df3b84b55e1898ff8eee03f36bc4fe8bb923a95a3f",
+      "bytes": 45948,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-a996bf67d66f9c",
+      "sha256": "8f34923a211e91a347f4b6b254b493c22b6107a15becd6ee4c2cafbac5cb14c4",
+      "bytes": 13435,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-5aab5cd338311a",
+      "sha256": "36484d3acaab313c838bac62c4b006b01fbcce888435fd6bcf8b5ef9cc9c15c3",
+      "bytes": 4712,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-c1556080192417",
+      "sha256": "f89f4cd43b83e07fb73367ef7464da9df9bb81a6326f76fedcef5754d5f3524f",
+      "bytes": 6698,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-c9d3bfe782866f",
+      "sha256": "fdbf68436d30d8c329a6a4e0ee5d0a39aef15111b2b4ca7eed194b31ef152041",
+      "bytes": 8402,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-d73231d9cfd7f7",
+      "sha256": "1dce5f907ff5673d7d42aa8a2b86fc9114b10d58267b745ea0efc72cf9868b38",
+      "bytes": 194742,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-2d3d9ca6fca340",
+      "sha256": "cdadf161406b2113799bd7ca18ef66c6afffeee0a4d25b3dcc3803053f91ace4",
+      "bytes": 56385,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-c553a9b124ae87",
+      "sha256": "1698e3492c0954871a7c714d03f760cff665d4af444fb810d8247ceaf53eea25",
+      "bytes": 4771,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-4c54f6a03eb640",
+      "sha256": "37bf1a766ed33612aa1ef1136fd81973d5fafde2d3b922156084c1eb2de0c83e",
+      "bytes": 62151,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-64bfd0618876d6",
+      "sha256": "7503e4dc941d2134d4f827dc4a7127cdfe020bc60d02bc04790b45058ef452d7",
+      "bytes": 33254,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-2526d368cb4951",
+      "sha256": "78723bd26307f23ee96266b6bd23d97bc105ff1747c0c19b65a2953bd5db8e56",
+      "bytes": 7104,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-ad117fe4f11194",
+      "sha256": "ab7aa9ba4f2f5a75d28cd7880e6b25156bf11564562f5a445200997587682c82",
+      "bytes": 7374,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-f62d1510d7ae3f",
+      "sha256": "c74bc7f35e4802d68292e069718d6344b3e947fdefc864b1d95bbe93d8dd7f86",
+      "bytes": 111533,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-dc2cd1cd119094",
+      "sha256": "ad90840a77ba58b92576eb485940810a7ec491deee5a68d30d85a0cff65fe3ff",
+      "bytes": 4060,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-ef390295f7113a",
+      "sha256": "c2dd09f967b8e0c47ec220a39a3767eea5e0057e07f140623217a3984a60a453",
+      "bytes": 44722,
+      "mime": "image/jpeg",
+      "assetURL": "https://yt3.googleusercontent.com/A4fuHKdlI0Rl3tQxZboFsrQAhKAGZrhQV-gBSsHvPF_zrP40MvLk4dPX4hm4tx7f7hBWOtamdA=s900-c-k-c0x00ffffff-no-rj",
+      "assetURLInRegistry": false
+    },
+    {
+      "id": "OPB-3004ceb791d39e",
+      "sha256": "19549fd39279b5f691262b8d69104dbd8cbdf7975feb51737409c6557921d875",
+      "bytes": 17509,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-4e4696de6de885",
+      "sha256": "06e24e433f6e636f5e56a2fb6e6d78b2951ae13d1ad8679cad80691bef8fd856",
+      "bytes": 55764,
+      "mime": "image/jpeg"
+    },
+    {
+      "id": "OPB-950753db1c3097",
+      "sha256": "7db879a8189ca4ba0f5670e0be9500be79162189f264d2f81e6aed7131ffa88c",
+      "bytes": 3282,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "OPB-9e3e362a37c0aa",
+      "sha256": "c441c49fbc9cad9ff084911a1dd0ae6e909a8bcca878cf4c4ce20c88bbc3317a",
+      "bytes": 2833,
+      "mime": "image/png"
+    },
+    {
+      "id": "OPB-fea4be6fe47ec4",
+      "sha256": "a72edbf2336bf9f312fdc5309b1c99973edf8a9e0762857a11f696addff280e8",
+      "bytes": 28753,
+      "mime": "image/jpeg"
+    }
+  ],
+  "skipped": []
+}
