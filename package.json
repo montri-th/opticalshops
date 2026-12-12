@@ -1,6 +1,6 @@
 {
   "name": "citymeter-optical-shops",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "CityMETER · Optical Shops — neighbourhood-first map of optical shops in Thailand: brands, venues and the central neighbourhood registry",
