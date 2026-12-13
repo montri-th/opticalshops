@@ -1,6 +1,6 @@
 # CityMETER Optical Shops — owner preferences
 
-Started 2026-12-09 (release 0.1.0). Owner 2026-12-09 16:34, VERBATIM: “จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว ใน https://montri-th.github.io/luxurybrands และไฟล์แนบ ขอให้ทำแบบเดียวกันให้กับ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops ข้อมูลของ Optical shops ใช้ที่ https://docs.google.com/spreadsheets/d/1toKXgVX3CZsiBMraSTa1HFGjRV_DM7h3AM0h5fmcbrI/edit?gid=101#gid=101”
+Started 2026-12-09 (release 0.1.0). Owner 2026-12-09 16:34, VERBATIM: “จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว ใน https://montri-th.github.io/luxurybrands และไฟล์แนบ ขอให้ทำแบบเดียวกันให้กับ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops ข้อมูลของ Optical shops ใช้ที่ [ลิงก์ชีตวิจัยตัดออกในรุ่น 0.1.7]”
 
 This repository is CityMETER · Luxury Brands 0.8.4 (montri-th/luxurybrands) carried to optical shops: the same layout, camera, panels, map code and owner rules. Read Luxury Brands' AGENTS.md for the history behind each rule; what applies here is below. The attachment the owner mentioned did not reach the session that built 0.1.0; the Luxury Brands repository and the research master were the sources.
 
@@ -47,6 +47,7 @@ This repository is CityMETER · Luxury Brands 0.8.4 (montri-th/luxurybrands) car
 
 - 0.1.0 (2026-12-09, cache tag `20261209-r1`): the first release.
 - 0.1.1 (2026-12-09, cache tag `20261209-r2`): on montri-th.github.io at 1536 × 784 the first view opened at z11.3 and the three neighbourhood labels did not show (they began at z11.5), and once shown they stood on their own pins. A focused neighbourhood is now named from z9.5 (`FOCUS_LABEL_MIN_ZOOM`), and an area smaller on screen than its label is named above it, stacked, then below (`installAreaLabels`); quiet labels still wait for z13.2.
+- 0.1.7 (2026-12-14, cache tag `20261214-r1`): the research sheet's link and id left the public files, at the owner's request (`data/optical.json` `meta.master`, the brief's `data.master`, the quotes in this file and in PRODUCT_STATEMENT.md, and `scripts/build-data.py`, which no longer writes it); the sheet is named by its title, tab, export date and SHA-256. `tests/publication-hygiene.test.js` keeps a sheet, document or Drive file id out of the tree.
 
 ## Release checklist
 
