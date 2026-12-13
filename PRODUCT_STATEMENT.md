@@ -12,7 +12,7 @@ Winning strategy ของชุดข้อมูลนี้ตามโคร
 | รุ่นเอกสาร | 0.1 · 9 ธันวาคม 2569 |
 | สถานะ | Public research demo บน GitHub Pages และ citymeter.pages.dev ไม่ใช่ production และยังไม่มี dataset id ใน production (`opticalShops` เป็นข้อเสนอของ repo นี้) |
 | ผู้รับผิดชอบ | Landometer · CityMETER (owner: Montri) |
-| คำสั่งเจ้าของ | 9 ธ.ค. 2569 VERBATIM: “จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว ใน https://montri-th.github.io/luxurybrands และไฟล์แนบ ขอให้ทำแบบเดียวกันให้กับ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops ข้อมูลของ Optical shops ใช้ที่ https://docs.google.com/spreadsheets/d/1toKXgVX3CZsiBMraSTa1HFGjRV_DM7h3AM0h5fmcbrI/edit?gid=101#gid=101” (ไฟล์แนบไม่มาถึง session ที่สร้างรุ่นนี้ จึงใช้ repo Luxury Brands และ research master เป็นแหล่ง) |
+| คำสั่งเจ้าของ | 9 ธ.ค. 2569 VERBATIM: “จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว ใน https://montri-th.github.io/luxurybrands และไฟล์แนบ ขอให้ทำแบบเดียวกันให้กับ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops ข้อมูลของ Optical shops ใช้ที่ [ลิงก์ชีตวิจัยตัดออกในรุ่น 0.1.7]” (ไฟล์แนบไม่มาถึง session ที่สร้างรุ่นนี้ จึงใช้ repo Luxury Brands และ research master เป็นแหล่ง) |
 | แหล่งข้อมูล | CityMETER Optical Shops Thailand — Research Master แท็บ 02_STORES (export 9 ธ.ค. 2569, SHA-256 `265dab69…b2085`) |
 | ข้อมูลตรวจถึง | 25 ต.ค. 2569 (`meta.asOf`) · วันที่ตรวจรายแถว 23 ต.ค. – 8 พ.ย. 2569 · วันที่ตรวจไม่ใช่วันที่ร้านเปิดหรือปิด |
 

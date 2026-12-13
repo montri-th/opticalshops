@@ -7,7 +7,7 @@
 
 Owner 2026-12-09 16:34, VERBATIM: “จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว … ขอให้ทำแบบเดียวกันให้กับ
 CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops
-ข้อมูลของ Optical shops ใช้ที่ https://docs.google.com/spreadsheets/d/1toKXgVX3CZsiBMraSTa1HFGjRV_DM7h3AM0h5fmcbrI/edit?gid=101#gid=101”
+ข้อมูลของ Optical shops ใช้ที่ [ลิงก์ชีตวิจัยตัดออกในรุ่น 0.1.7]”
 
 The master (CityMETER Optical Shops Thailand — Research Master, registry research.TH.optical) stays outside the repository:
 only the fields the page reads are published (no telephone numbers, no street addresses). Every count follows the
@@ -41,8 +41,6 @@ from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parent.parent
-MASTER_ID = '1toKXgVX3CZsiBMraSTa1HFGjRV_DM7h3AM0h5fmcbrI'
-MASTER_URL = f'https://docs.google.com/spreadsheets/d/{MASTER_ID}/edit'
 
 # The master's segments, in the order of the categorical series (series.01–.06).
 SEGMENTS = ['optical_network', 'regional_independent', 'specialist_boutique', 'sunglasses_fashion', 'independent_discovered', 'additional_source_listed']
@@ -387,7 +385,7 @@ def main():
         'productId': 'opticalShops', 'asOf': readme_day(readme.get('ตรวจแหล่งข้อมูล ณ วันที่')) or a.read_on, 'readOn': a.read_on,
         'grain': 'one candidate outlet record of the research master (02_STORES) after source identity reconciliation — not a field-verified shopfront',
         'countRule': policy.get('count_eligibility', ''), 'countUnit': policy.get('count_unit', ''),
-        'master': {'title': 'CityMETER Optical Shops Thailand — Research Master', 'url': MASTER_URL, 'tab': '02_STORES',
+        'master': {'title': 'CityMETER Optical Shops Thailand — Research Master', 'tab': '02_STORES',  # no link: the sheet is internal (0.1.7)
                    'exportSha256': sha256_file(a.master), 'exportedOn': a.read_on, 'rows': len(stores)},
         'records': len(rows), 'listed': len(listed), 'review': len(rows) - len(listed),
         'listedPlaced': sum(1 for x in listed if x['placed']),
