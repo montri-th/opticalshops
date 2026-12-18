@@ -2,7 +2,7 @@
   "schemaVersion": "1.3.0",
   "documentType": "product-brief",
   "productId": "citymeter-optical-shops",
-  "productVersion": "0.2.2",
+  "productVersion": "0.2.3",
   "updatedOn": "2026-12-18",
   "datasetCheckedOn": "2026-10-25",
   "language": "th-TH",
@@ -14,7 +14,7 @@
   "repository": "https://github.com/montri-th/opticalshops",
   "liveUrl": "https://montri-th.github.io/opticalshops/",
   "citymeterPagesUrl": "https://citymeter.pages.dev/opticalshops/",
-  "cacheTag": "20261218-r4",
+  "cacheTag": "20261218-r5",
   "shell": {
     "name": "citymeter-shell",
     "version": "0.7.5"
@@ -42,8 +42,8 @@
     "rows": "the focused selection: pins, counters, table",
     "scopeRows": "filters before any area selection: the first finding's denominator, the choropleth, the charts, exclusive/shared",
     "cohorts": {
-      "listed": 3146,
-      "review": 67,
+      "listed": 3601,
+      "review": 16,
       "default": "listed"
     }
   },
@@ -61,46 +61,61 @@
         "สยาม"
       ],
       "brands": 35,
-      "totalBrands": 470,
-      "outlets": 64,
-      "totalOutlets": 3146
+      "totalBrands": 871,
+      "outlets": 65,
+      "totalOutlets": 3601
     },
-    "camera": "city preset (pitch 56, bearing 28) framing the three, the bottom edge above the legend (pitchedPadding)"
+    "camera": "city preset (pitch 56, bearing 28) framing the three, the bottom edge above the legend (pitchedPadding)",
+    "groupFixtures": {
+      "nearMarket": 865,
+      "outsideMalls": 1702,
+      "share": 50.8,
+      "topMarketGroup": "ตลาดสวนพลู (6 outlets, 6 operators)"
+    }
   },
   "data": {
     "master": {
       "title": "CityMETER Optical Shops Thailand — Research Master",
       "tab": "02_STORES",
-      "exportSha256": "265dab6963e61a8c33f9157135eba09a59b7afd1c3c5c6881271c9f2678b2085",
-      "exportedOn": "2026-12-09"
+      "exportSha256": "67e9ecdb119fb5622b91dc0e4d2f50529576928190f5ac82205478aa4a15438e",
+      "exportedOn": "2026-12-18",
+      "rows": 3617
     },
     "files": {
-      "data/optical.json": "6deeed92b946fcbb6ec6ef87a2d9a229498ed4869f2046cf270b4030124f4db8",
-      "data/neighborhoods.geojson": "3b24dcca712650ddf7352b5b003e24d6e165125229c4a786b3f2bc2f8abc6341",
-      "data/provinces.geojson": "061f74d884c76ea0f460913dd2d93ccb0ea8e79fb8f371711ffdcc765892c1d7",
-      "data/venue-buildings.geojson": "c7c27842a1be71ff120b956519d5196f67ea00135040027a880955d899e87ac7",
+      "data/optical.json": "ddf2736ca5122fdcb748301a4ddae9ed8aa4b1b5e991417d6656ed98140f5f72",
+      "data/neighborhoods.geojson": "ecd011f96ee55ad0d125aa7d9987fcf32c2f1fc3263f007fc30aabcf39275474",
+      "data/provinces.geojson": "f1a05c9f6903fd024c8ad4e0f0892a616a44a6d74dd8e4b05df903da26fce747",
+      "data/venue-buildings.geojson": "6236f1511509fe9afa1d09f400a20520e64cf0e8c906525d67bdc5fc42d773d8",
       "data/brand-logos.json": "fb65d9997ac596d76f023ca183912c0e0cf758b1c2b2368a517cae84c272ed87",
-      "data/venue-logos.json": "486515df2d388f885fd99c7208546618151bad18e742b8f81cd95341c4903aa2",
-      "assets/brand-logos.svg": "743cf9ce448f3877eb40f39f6e0ab1de94c4009edb0c80f44310a32af5193e43"
+      "data/venue-logos.json": "eef0ccf8d6c592fb5cfeda359a964f28d1c07ca0ac4734957e1ba6a8f3b588d0",
+      "assets/brand-logos.svg": "743cf9ce448f3877eb40f39f6e0ab1de94c4009edb0c80f44310a32af5193e43",
+      "data/groups.geojson": "984760634958915d7c36a436b5819b476a43422c9050410ab54e31a5e3add324",
+      "data/market-gaps.json": "f5fb0ed3a02b61815b2f5469b03fec23cd439e417b1612158863ac13f8aaedb1"
     },
     "counts": {
-      "records": 3213,
-      "listed": 3146,
-      "review": 67,
-      "listedPlaced": 2676,
+      "records": 3617,
+      "listed": 3601,
+      "review": 16,
+      "listedPlaced": 2808,
       "placedBy": {
-        "own": 2509,
-        "host": 123,
-        "venue": 44
+        "own": 2601,
+        "host": 125,
+        "venue": 82
       },
-      "listedBrands": 470,
+      "listedBrands": 871,
       "provinces": 77,
-      "venues": 231,
-      "neighbourhoods": 342,
-      "listedInNeighbourhoods": 788,
+      "venues": 360,
+      "neighbourhoods": 352,
+      "listedInNeighbourhoods": 849,
       "brandLogos": 57,
-      "outletsWithBrandLogo": 2670,
-      "venueLogos": 77
+      "outletsWithBrandLogo": 2705,
+      "venueLogos": 81,
+      "groups": {
+        "venue": 332,
+        "market": 653,
+        "roadside": 4
+      },
+      "countedOn": "2026-12-18"
     },
     "method": "DATA_METHOD.md · docs/NEIGHBORHOOD_METHOD.md"
   },
@@ -163,7 +178,10 @@
     "joinBy": "ids and points, never names",
     "district": "the official district containing the group centre: four-digit code (CityMETER production lv1), Thai name by code from the CityMETER area register, English from the RTSD 2019 polygons (0.2.1)",
     "researchMaster": {
-      "tabs": ["17_OPTICAL_GROUPS", "18_OPTICAL_GROUP_MEMBERS"],
+      "tabs": [
+        "17_OPTICAL_GROUPS",
+        "18_OPTICAL_GROUP_MEMBERS"
+      ],
       "dictionary": "06_DATA_DICTIONARY",
       "exporter": "scripts/export-groups-sheet.py",
       "rule": "derived from the release and replaced in full with each release (column demo_release); pasted by ChatGPT through a brief, checked by Claude cell by cell from an export of the sheet"
@@ -174,6 +192,8 @@
   "points": {
     "codec": "opc-points/1",
     "rule": "no coordinates on screen and no readable latitude/longitude in data/optical.json (owner 2026-12-18 16:24; the owner chose to encode the data file); scripts/point_codec.py packs, js/point-codec.js decodes in memory; obfuscation, not access control",
-    "notPublished": ["coordinate_source_url"]
+    "notPublished": [
+      "coordinate_source_url"
+    ]
   }
 }

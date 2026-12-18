@@ -12,17 +12,17 @@ const current = filterRows(data.rows);
 // วงแหวนรามอินทรา, ราชประสงค์–ชิดลม, สยาม (central neighbourhood registry codes).
 const topIds = ['CMN-TH-636BC89A7A', 'CMN-TH-X19C4E42927', 'CMN-TH-0001'];
 
-test('default top neighbourhoods hold 35 of 834 brands in 65 of 3,561 listed outlets', () => {
+test('default top neighbourhoods hold 35 of 871 brands in 65 of 3,601 listed outlets', () => {
   const insight = summarizeAreaInsight(current, geo);
   assert.deepEqual(insight.areaIds, topIds);
   assert.deepEqual(insight.areas.map(area => [area.name, area.brands, area.pos]), [
     ['วงแหวนรามอินทรา', 20, 20], ['ราชประสงค์–ชิดลม', 17, 25], ['สยาม', 16, 20],
   ]);
   assert.equal(insight.brands, 35);
-  assert.equal(insight.totalBrands, 834);
-  assert.equal(insight.share, 35 / 834 * 100);
+  assert.equal(insight.totalBrands, 871);
+  assert.equal(insight.share, 35 / 871 * 100);
   assert.equal(insight.pos, 65);
-  assert.equal(insight.totalPos, 3561);
+  assert.equal(insight.totalPos, 3601);
   assert.equal(insight.assignedPos, 849);
 });
 

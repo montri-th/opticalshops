@@ -438,7 +438,9 @@ export default {
     [/^ร้านที่รหัสสถานที่ในทะเบียนผูกกับ(.+)$/, (m, t) => `Shops the register’s venue id ties to ${t.name(m[1])}`],
     [new RegExp(`^ตลาด ${n} แห่งที่ห่างกันทีละไม่เกิน 300 ม\\.$`), (m, t) => `${m[1]} ${t.plural(m[1], 'market', 'markets')}, each within 300 m of the next`],
     [/^ตลาดที่ยังไม่มีร้านแว่น (.+)$/, (m, t) => `Market without an optical shop: ${t.name(m[1])}`],
-    [/^ริมถนน (.+)$/, (m, t) => `On the road, ${t.name(m[1])}`],
+    // A roadside group's name alone (js/lang.js registers each as a name). Never a longer text that starts with the word: the
+    // list's “ริมถนน · <province>” and a label “ริมถนน <district>: …” go to their own patterns or the parts between “ · ” (0.2.3).
+    [/^ริมถนน ([^·:]+)$/, (m, t) => { const d = t.known(m[1]); return d == null ? null : `On the road, ${d}`; }],
     [new RegExp(`^(.+): ${n} สาขา, ${n} แบรนด์ กดเพื่อสำรวจกลุ่ม$`), (m, t) => `${t.name(m[1])}: ${m[2]} outlets, ${m[3]} brands. Select to explore the group`],
     [new RegExp(`^สาขาต่อกลุ่ม · ${n} ระดับสีตามลำดับค่า ${n}–${n} · นอกกลุ่มไม่ระบายสี · สีเดียวกันทั้งสองธีม$`), 'Outlets per group · $1 colour steps by rank, $2–$3 · outside the groups is not coloured · the same colours in both themes'],
     [new RegExp(`^${n} กลุ่ม · จำนวนสาขา · สีเดียวกับแผนที่$`), '$1 groups · outlets · same colours as the map'],
