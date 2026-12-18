@@ -68,13 +68,46 @@ export function useLens(rows = [], lens) {
 const kindOfRow = (row, byId) => byId.get(row.groupId)?.properties?.kind || '';
 
 /**
+ * ร้านที่ — where a shop is, for the choice ทั้งหมด · ในศูนย์การค้า · นอกศูนย์การค้า (owner 2026-12-18 16:24, VERBATIM:
+ * “ควรให้เลือกดูร้านแว่น หรือ กลุ่มร้านแว่น แบบเฉพาะนอกศูนย์การค้า, เฉพาะในศูนย์การค้า หรือดูรวใกันได้ด้วย”).
+ *   mall     its venue id ties it to a mall or large store (a venue group, or a venue that is not a market), or it is
+ *            likely inside one without an id yet (metadata.likelyVenue)
+ *   outside  every other shop: by a market, on a road, a street shop, or a listed address with no point yet
+ * Every shop is one of the two, so ทั้งหมด = ในศูนย์การค้า + นอกศูนย์การค้า. A venue group holds mall shops only and a
+ * market or roadside group outside shops only, so the choice narrows the groups by their kind.
+ */
+export const PLACES = Object.freeze({mall: 'ในศูนย์การค้า', outside: 'นอกศูนย์การค้า'});
+export const PLACE_KINDS = Object.freeze({mall: ['venue'], outside: ['market', 'roadside']});
+
+export function placeOfRow(row, byId = new Map(), likelyVenue = new Set(), centersById = new Map()) {
+  if (likelyVenue.has(row.id)) return 'mall';
+  const kind = kindOfRow(row, byId);
+  if (kind) return kind === 'venue' ? 'mall' : 'outside';
+  if (row.mallId) return centersById.get(row.mallId)?.kind === 'market' ? 'outside' : 'mall';
+  return 'outside';
+}
+
+/** Set `place` on every row (after prepareGroups). */
+export function assignPlaces(rows = [], byId = new Map(), likelyVenue = new Set(), centers = []) {
+  const centersById = new Map(centers.map(c => [c.id, c]));
+  for (const r of rows) r.place = placeOfRow(r, byId, likelyVenue, centersById);
+}
+
+/** The groups of one place: the venue groups for ในศูนย์การค้า, market and roadside groups for นอกศูนย์การค้า. */
+export function groupsForPlace(groups, place) {
+  const kinds = PLACE_KINDS[place];
+  if (!groups || !kinds) return groups;
+  return {...groups, features: groups.features.filter(f => kinds.includes(f.properties?.kind))};
+}
+
+/**
  * The first finding of the group lens, on the rows in view: the shops outside malls and how many of them stand within
  * MARKET_REACH_M of a market, then the largest market group (by shops) — the group the first view opens on.
  *   outside  rows not in a venue group and not likely inside a venue, with a place: a group, or their own point
  *   near     rows in a market group
  * Never a UI constant: it is counted again for every filter.
  */
-export function summarizeGroupInsight(rows = [], groups, {byId, likelyVenue = new Set()} = {}) {
+export function summarizeGroupInsight(rows = [], groups, {byId, likelyVenue = new Set(), place = ''} = {}) {
   const index = byId || new Map((groups?.features || []).map(f => [areaIdOf(f), f]));
   const outside = rows.filter(r => {
     const kind = kindOfRow(r, index);
@@ -94,8 +127,10 @@ export function summarizeGroupInsight(rows = [], groups, {byId, likelyVenue = ne
     return {id, name: f?.properties?.name || '', kind: f?.properties?.kind || '', pos: c.rows.length, brands: c.brands.size, rows: c.rows, feature: f};
   }).filter(a => a.feature).sort((a, b) => b.pos - a.pos || b.brands - a.brands || String(a.id).localeCompare(String(b.id)));
   const markets = ranked.filter(a => a.kind === 'market');
-  const top = markets.slice(0, 1);
+  // ในศูนย์การค้า: no shop is outside, so the finding is the venue with most shops.
+  const top = (place === 'mall' ? ranked.filter(a => a.kind === 'venue') : markets).slice(0, 1);
   return {
+    place, mall: rows.filter(r => r.place === 'mall').length, mallVenues: ranked.filter(a => a.kind === 'venue').length,
     outside: outside.length, near: near.length, share: outside.length ? (near.length / outside.length) * 100 : 0,
     areas: top, areaIds: top.map(a => a.id), brands: new Set(top.flatMap(a => a.rows.map(r => r.brand))).size,
     pos: top.reduce((n, a) => n + a.pos, 0), totalPos: rows.length,

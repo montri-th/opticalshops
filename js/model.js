@@ -17,7 +17,7 @@ export const SEGMENTS = Object.freeze({
   specialist_boutique: 'บูติกและศูนย์สายตา',
   sunglasses_fashion: 'แว่นกันแดด',
   independent_discovered: 'ร้านแว่นอิสระ (ทะเบียนชมรม)',
-  additional_source_listed: 'ร้านจากรายชื่อผู้ผลิตและศูนย์การค้า',
+  additional_source_listed: 'ร้านจากรายชื่ออื่น',
 });
 
 /** Short Thai labels for dense surfaces (matrix columns, chips). */
@@ -79,6 +79,7 @@ export const EVIDENCE = Object.freeze({
   official_source_listed: 'แหล่งทางการของร้าน',
   member_directory_listed: 'ทะเบียนสมาชิกชมรม',
   manufacturer_stockist_listed: 'รายชื่อตัวแทนของผู้ผลิต',
+  third_party_source_listed: 'แหล่งข้อมูลอื่น',
   historical_source_listed: 'หลักฐานเก่า',
 });
 
@@ -190,6 +191,7 @@ export function filterRows(rows, f = {}) {
     if (f.segment && r.segment !== f.segment) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.channel && r.channel !== f.channel) return false;
+    if (f.where && r.place !== f.where) return false;
     if (f.venue && r.venue !== f.venue) return false;
     if (f.mallId && r.mallId !== f.mallId) return false;
     if (f.mallIds && !f.mallIds.has(r.mallId)) return false;

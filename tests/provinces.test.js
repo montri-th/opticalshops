@@ -5,9 +5,10 @@ import {buildProvinceModel, installProvinceLayers, provinceBounds, PROVINCE_LAYE
 import {PROVINCES, filterRows} from '../js/model.js';
 import {renderOverview, metricTile, heading} from '../js/panel.js';
 import {PICTOGRAM_CONTRACT} from '../js/navigation.js';
+import {unpackPoints} from '../js/point-codec.js';
 
 const provinces = JSON.parse(readFileSync(new URL('../data/provinces.geojson', import.meta.url), 'utf8'));
-const data = JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url), 'utf8'));
+const data = unpackPoints(JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url), 'utf8')));
 const rows = filterRows(data.rows);
 
 test('data/provinces.geojson: all 77 provinces from the CityMETER production boundaries, production codes as ids, provenance kept', () => {
@@ -43,9 +44,9 @@ test('buildProvinceModel counts distinct brands and outlets per province with th
   const bkk = model.provinces.find(p => p.code === 'BKK');
   const bkkRows = rows.filter(r => r.province === 'Bangkok');
   assert.equal(bkk.pos, bkkRows.length);
-  assert.equal(bkk.pos, 683);
+  assert.equal(bkk.pos, 826);
   assert.equal(bkk.brands, new Set(bkkRows.map(r => r.brand)).size);
-  assert.equal(bkk.brands, 131);
+  assert.equal(bkk.brands, 263);
   assert.equal(bkk.state, 'measured');
   assert.equal(model.classes.max, Math.max(...model.provinces.map(p => p.brands)));
   assert.equal(model.classes.steps, 41);

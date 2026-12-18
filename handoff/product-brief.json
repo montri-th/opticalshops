@@ -2,7 +2,7 @@
   "schemaVersion": "1.3.0",
   "documentType": "product-brief",
   "productId": "citymeter-optical-shops",
-  "productVersion": "0.2.1",
+  "productVersion": "0.2.2",
   "updatedOn": "2026-12-18",
   "datasetCheckedOn": "2026-10-25",
   "language": "th-TH",
@@ -14,7 +14,7 @@
   "repository": "https://github.com/montri-th/opticalshops",
   "liveUrl": "https://montri-th.github.io/opticalshops/",
   "citymeterPagesUrl": "https://citymeter.pages.dev/opticalshops/",
-  "cacheTag": "20261218-r3",
+  "cacheTag": "20261218-r4",
   "shell": {
     "name": "citymeter-shell",
     "version": "0.7.5"
@@ -168,6 +168,12 @@
       "exporter": "scripts/export-groups-sheet.py",
       "rule": "derived from the release and replaced in full with each release (column demo_release); pasted by ChatGPT through a brief, checked by Claude cell by cell from an export of the sheet"
     },
+    "where": "ร้านที่: every shop is in a mall (a venue id to a mall-like venue, or likely inside one) or outside; f.where=mall|outside narrows shops and groups (0.2.2)",
     "method": "DATA_METHOD.md §10"
+  },
+  "points": {
+    "codec": "opc-points/1",
+    "rule": "no coordinates on screen and no readable latitude/longitude in data/optical.json (owner 2026-12-18 16:24; the owner chose to encode the data file); scripts/point_codec.py packs, js/point-codec.js decodes in memory; obfuscation, not access control",
+    "notPublished": ["coordinate_source_url"]
   }
 }

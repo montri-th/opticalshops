@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {filterRows} from '../js/model.js';
-import {GROUP_KINDS, validGroups, prepareGroups, useLens, summarizeGroupInsight, gapsInScope} from '../js/groups.js';
+import {GROUP_KINDS, validGroups, prepareGroups, useLens, summarizeGroupInsight, gapsInScope, PLACES, assignPlaces, groupsForPlace} from '../js/groups.js';
 import {assignNeighborhood} from '../js/neighborhoods.js';
+import {unpackPoints} from '../js/point-codec.js';
 
 const bytes = path => readFileSync(new URL(path, import.meta.url));
-const data = JSON.parse(bytes('../data/optical.json'));
+const data = unpackPoints(JSON.parse(bytes('../data/optical.json')));
 const groups = JSON.parse(bytes('../data/groups.geojson'));
 const gaps = JSON.parse(bytes('../data/market-gaps.json'));
 const sha = path => createHash('sha256').update(bytes(path)).digest('hex');
@@ -149,4 +150,27 @@ test('summarizeGroupInsight: venues and likely-venue outlets are not outside, a 
   assert.equal(s.likelyVenue, 1);
   assert.equal(validGroups({type: 'FeatureCollection', features: [{type: 'Feature', properties: {id: 'x', kind: 'other', name: 'x', members: [], shops: 0}, geometry: {type: 'Polygon', coordinates: []}}]}), false);
   assert.deepEqual(gapsInScope([{provinceCode: 'BKK'}, {provinceCode: 'KBI'}], {provinceCode: 'KBI'}), [{provinceCode: 'KBI'}]);
+});
+
+test('ร้านที่: every shop is in a mall or outside, the groups agree, and the filter splits the count (0.2.2)', () => {
+  const rows = data.rows.map(r => ({...r}));
+  const {byId, likelyVenue} = prepareGroups(rows, groups);
+  assignPlaces(rows, byId, likelyVenue, data.centers);
+  for (const r of rows) assert.ok(r.place in PLACES, `${r.id}: ${r.place}`);
+  for (const f of groups.features) {
+    const want = f.properties.kind === 'venue' ? 'mall' : 'outside';
+    for (const id of f.properties.members) assert.equal(rows.find(r => r.id === id).place, want, `${id} in ${f.properties.id}`);
+  }
+  for (const id of likelyVenue) assert.equal(rows.find(r => r.id === id).place, 'mall');
+  const listed = filterRows(rows);
+  const mall = filterRows(rows, {where: 'mall'}), outside = filterRows(rows, {where: 'outside'});
+  assert.equal(mall.length + outside.length, listed.length);
+  const insight = summarizeGroupInsight(outside, groups, {byId, likelyVenue, place: 'outside'});
+  assert.ok(insight.outside <= outside.length, 'the first finding counts outside shops with a place only');
+  assert.deepEqual(new Set(groupsForPlace(groups, 'mall').features.map(f => f.properties.kind)), new Set(['venue']));
+  assert.deepEqual(new Set(groupsForPlace(groups, 'outside').features.map(f => f.properties.kind)), new Set(['market', 'roadside']));
+  assert.equal(groupsForPlace(groups, ''), groups);
+  const inMall = summarizeGroupInsight(mall, groupsForPlace(groups, 'mall'), {byId, likelyVenue, place: 'mall'});
+  assert.equal(inMall.mall, mall.length);
+  assert.equal(inMall.areas[0]?.kind, 'venue', 'in malls the first finding is a venue');
 });

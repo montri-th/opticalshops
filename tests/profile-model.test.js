@@ -7,8 +7,9 @@ import {buildNeighborhoodChartModel} from '../js/chart-model.js';
 import {buildOverviewInsights, buildNeighborhoodProfile, buildStoreDetail, buildVenueProfile, buildBrandPresence, describeGeometry, describeStatus} from '../js/profile-model.js';
 import {buildAreaModel} from '../js/map-layers.js';
 import {renderNeighborhood} from '../js/panel.js';
+import {unpackPoints} from '../js/point-codec.js';
 
-const data = JSON.parse(fs.readFileSync(new URL('../data/optical.json', import.meta.url)));
+const data = unpackPoints(JSON.parse(fs.readFileSync(new URL('../data/optical.json', import.meta.url))));
 const geojson = JSON.parse(fs.readFileSync(new URL('../data/neighborhoods.geojson', import.meta.url)));
 const segments = Object.entries(SEGMENTS).map(([id, name]) => ({id, name}));
 const rows = filterRows(data.rows);
@@ -19,7 +20,7 @@ test('overview insights follow the chart model and name the area with the most b
   const o = buildOverviewInsights(rows, geojson, segments);
   const m = buildNeighborhoodChartModel(rows, geojson, segments);
   assert.equal(o.areaCount, m.areaCount);
-  assert.equal(o.totalBrands, 486);
+  assert.equal(o.totalBrands, 834);
   assert.equal(o.ranking[0].id, RAMINTRA);
   assert.equal(o.mostExclusive.exclusiveBrands, Math.max(...m.areas.map(a => a.exclusiveBrands)));
 });

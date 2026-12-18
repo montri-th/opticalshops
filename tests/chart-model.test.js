@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import {filterRows, SEGMENTS} from '../js/model.js';
 import {assignNeighborhood, summarizeNeighborhoods} from '../js/neighborhoods.js';
 import {buildNeighborhoodChartModel, neighborhoodMatrix, bubbleRadius} from '../js/chart-model.js';
+import {unpackPoints} from '../js/point-codec.js';
 
-const source = JSON.parse(fs.readFileSync(new URL('../data/optical.json', import.meta.url)));
+const source = unpackPoints(JSON.parse(fs.readFileSync(new URL('../data/optical.json', import.meta.url))));
 const geo = JSON.parse(fs.readFileSync(new URL('../data/neighborhoods.geojson', import.meta.url)));
 const rows = filterRows(source.rows), segments = Object.entries(SEGMENTS).map(([id, name]) => ({id, name}));
 const RAMINTRA = 'CMN-TH-636BC89A7A';
@@ -13,12 +14,12 @@ const idOf = r => assignNeighborhood(r, geo)?.properties.id;
 
 test('ranking uses distinct brands and conserves the selected outlet scope', () => {
   const m = buildNeighborhoodChartModel(rows, geo, segments);
-  assert.equal(m.totalPos, 3200);
-  assert.equal(m.totalBrands, 486);
-  assert.equal(m.areaCount, 343);
+  assert.equal(m.totalPos, 3561);
+  assert.equal(m.totalBrands, 834);
+  assert.equal(m.areaCount, 352);
   assert.deepEqual(m.areas.slice(0, 3).map(a => [a.id, a.brands, a.pos]), [[RAMINTRA, 20, 20], ['CMN-TH-X19C4E42927', 17, 25], ['CMN-TH-0001', 16, 20]]);
-  assert.equal(m.assignedPos, 809);
-  assert.equal(m.outsidePos, 2391, 'outlets outside every registry neighbourhood and outlets without a point');
+  assert.equal(m.assignedPos, 849);
+  assert.equal(m.outsidePos, 2712, 'outlets outside every registry neighbourhood and outlets without a point');
   assert.equal(m.assignedPos + m.outsidePos, m.totalPos);
   for (const a of m.areas) assert.equal(a.exclusiveBrands + a.sharedBrands, a.brands);
 });

@@ -4,19 +4,20 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {configureBrandLogos, getBrandLogo, brandLogoMarkup, logoCoverage, normalizeBrandLabel} from '../js/brand-logos.js';
 import {filterRows} from '../js/model.js';
+import {unpackPoints} from '../js/point-codec.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/brand-logos.json', import.meta.url)));
-const rows = filterRows(JSON.parse(fs.readFileSync(new URL('../data/optical.json', import.meta.url))).rows);
+const rows = filterRows(unpackPoints(JSON.parse(fs.readFileSync(new URL('../data/optical.json', import.meta.url)))).rows);
 const fixture = (id, name, extra = {}) => ({id, name, spriteId: `logo-${id}`, sourceURL: 'https://example.com/brand',
   sourceSHA256: 'a'.repeat(64), mime: 'image/svg+xml', width: 320, height: 160, ...extra});
 beforeEach(() => configureBrandLogos(catalog, rows));
 
-test('57 approved logos cover 2,705 of 3,200 listed outlets; independent shops show their names', () => {
+test('57 approved logos cover 2,705 of 3,561 listed outlets; independent shops show their names', () => {
   const before = JSON.stringify(rows);
   const coverage = configureBrandLogos(catalog, rows);
-  assert.equal(coverage.totalRows, 3200);
+  assert.equal(coverage.totalRows, 3561);
   assert.equal(coverage.matchedRows, 2705);
-  assert.equal(coverage.totalBrands, 486);
+  assert.equal(coverage.totalBrands, 834);
   assert.equal(coverage.catalogBrands, 57);
   assert.equal(coverage.matchedIdentities, 57);
   assert.deepEqual(coverage.invalidCatalog, [], 'every catalog record passes the registry rules');
