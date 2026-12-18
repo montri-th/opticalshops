@@ -28,7 +28,7 @@ export const SEGMENT_SHORT = Object.freeze({
   sunglasses_fashion: 'แว่นกันแดด',
   independent_discovered: 'อิสระ',
   additional_source_listed: 'รายชื่ออื่น',
-  __unclassified__: 'ยังไม่จัดกลุ่ม',
+  __unclassified__: 'ยังไม่จัดประเภท',
 });
 
 /**

@@ -54,19 +54,32 @@ export function featureBounds(feature, LngLatBounds) {
  * Build the per-area model used by the layer, the legend and the labels.
  * Returns {areas, classes} where every defined area carries its EVID-05 state.
  */
-export function buildAreaModel(rows, geojson) {
+export function buildAreaModel(rows, geojson, {metric = 'brands'} = {}) {
   const summaries = summarizeNeighborhoods(rows, geojson, {includeEmpty: true});
-  const classes = buildCountClasses(summaries.map(s => s.brands));
+  const value = s => (metric === 'pos' ? s.pos : s.brands);
+  const classes = buildCountClasses(summaries.map(value));
   const areas = summaries.map(s => {
-    const c = classify(s.brands, classes);
-    return {id: s.id, name: s.name, nameEn: s.nameEn, brands: s.brands, pos: s.pos, state: c.state, fill: c.fill, ink: c.ink, outline: c.outline || null, feature: s.feature, latitude: s.latitude, longitude: s.longitude};
+    const c = classify(value(s), classes);
+    return {id: s.id, name: s.name, nameEn: s.nameEn, brands: s.brands, pos: s.pos, value: value(s), state: c.state, fill: c.fill, ink: c.ink, outline: c.outline || null, feature: s.feature, latitude: s.latitude, longitude: s.longitude};
   });
-  return {areas, classes, zeroCount: areas.filter(a => a.state === 'measured_zero').length};
+  return {areas, classes, metric, zeroCount: areas.filter(a => a.state === 'measured_zero').length};
 }
 
-export function installNeighborhoodLayers(map, geojson, {onSelect} = {}) {
+/**
+ * กลุ่มร้านแว่น outlines: the kind of a group shows in its line, never in its colour (the colour is the count's):
+ * a venue group solid, a market group dashed, a roadside group dotted. The credit says the outlines are computed
+ * from the shops' points, not drawn.
+ */
+export const GROUP_CREDIT = Object.freeze({
+  th: 'กลุ่มร้านแว่น: คำนวณจากจุดร้าน · ตลาดจากทะเบียนสถานที่ CityMETER',
+  en: 'Optical-shop groups: computed from shop points · markets from the CityMETER venue registry',
+});
+const KIND_DASH = {venue: null, market: [3, 2], roadside: [0.8, 1.6]};
+
+export function installNeighborhoodLayers(map, geojson, {onSelect, credit = NEIGHBOURHOOD_CREDIT, metric = 'brands', kinds = false} = {}) {
   const beforeId = firstLineLayerId(map);
-  map.addSource(SOURCE, {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'id', attribution: NEIGHBOURHOOD_CREDIT[LANG === 'en' ? 'en' : 'th']});
+  map.addSource(SOURCE, {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'id', attribution: credit[LANG === 'en' ? 'en' : 'th']});
+  const layerIds = {...LAYERS};
   const outlineColor = () => ['case', ['==', ['get', 'quiet'], 1], cssVar('--border-default', '#C9D0CB'), cssVar('--border-emphasis', '#7D877F')];
   map.addLayer({
     id: LAYERS.fill, type: 'fill', source: SOURCE, maxzoom: FILL_MAX_ZOOM,
@@ -78,19 +91,29 @@ export function installNeighborhoodLayers(map, geojson, {onSelect} = {}) {
     filter: ['all', ['==', ['get', 'state'], 'measured_zero'], ['==', ['get', 'filled'], 1]],
     paint: {'line-color': cssVar('--data-zero-outline', '#7D877F'), 'line-width': 2},
   }, beforeId);
-  map.addLayer({
-    id: LAYERS.outline, type: 'line', source: SOURCE,
-    paint: {'line-color': outlineColor(), 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 14, ['case', ['==', ['get', 'quiet'], 1], 1, 1.6], 17, ['case', ['==', ['get', 'quiet'], 1], 1, 2.2]], 'line-dasharray': [3, 2]},
-  });
+  const outlineWidth = ['interpolate', ['linear'], ['zoom'], 10, 1, 14, ['case', ['==', ['get', 'quiet'], 1], 1, 1.6], 17, ['case', ['==', ['get', 'quiet'], 1], 1, 2.2]];
+  if (kinds) {
+    delete layerIds.outline;
+    for (const [kind, dash] of Object.entries(KIND_DASH)) {
+      const id = `${LAYERS.outline}-${kind}`;
+      layerIds[`outline-${kind}`] = id;
+      map.addLayer({id, type: 'line', source: SOURCE, filter: ['==', ['get', 'kind'], kind], paint: {'line-color': outlineColor(), 'line-width': outlineWidth, ...(dash ? {'line-dasharray': dash} : {})}});
+    }
+  } else {
+    map.addLayer({id: LAYERS.outline, type: 'line', source: SOURCE, paint: {'line-color': outlineColor(), 'line-width': outlineWidth, 'line-dasharray': [3, 2]}});
+  }
   map.addLayer({
     id: LAYERS.selected, type: 'line', source: SOURCE,
     filter: ['==', ['get', 'selected'], 1],
     paint: {'line-color': cssVar('--map-selected-stroke', '#176B82'), 'line-width': 3},
   });
+  const select = e => { const f = e.features?.[0]; if (f) onSelect(f.properties.id); };
+  const pointer = () => { map.getCanvas().style.cursor = 'pointer'; };
+  const unpointer = () => { map.getCanvas().style.cursor = ''; };
   if (onSelect) {
-    map.on('click', LAYERS.fill, e => { const f = e.features?.[0]; if (f) onSelect(f.properties.id); });
-    map.on('mouseenter', LAYERS.fill, () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', LAYERS.fill, () => { map.getCanvas().style.cursor = ''; });
+    map.on('click', LAYERS.fill, select);
+    map.on('mouseenter', LAYERS.fill, pointer);
+    map.on('mouseleave', LAYERS.fill, unpointer);
   }
   let current = {areas: [], classes: null, zeroCount: 0};
 
@@ -101,31 +124,32 @@ export function installNeighborhoodLayers(map, geojson, {onSelect} = {}) {
    * focused part without recolouring any data value.
    */
   function update({rows = [], selectedId = '', visible = true, focusIds = []} = {}) {
-    current = buildAreaModel(rows, geojson);
+    current = buildAreaModel(rows, geojson, {metric});
     const focus = new Set(selectedId ? [selectedId] : focusIds);
     const focusMode = focus.size > 0;
     for (const a of current.areas) { a.focused = !focusMode || focus.has(a.id); a.quiet = focusMode && !focus.has(a.id); a.inFocus = focusMode && focus.has(a.id); }
     const features = current.areas.map(a => ({
       type: 'Feature', id: a.id, geometry: a.feature.geometry,
-      properties: {id: a.id, name: a.name, brands: a.brands, pos: a.pos, state: a.state, fill: a.fill, filled: a.focused ? 1 : 0, quiet: a.quiet ? 1 : 0, selected: a.id === selectedId || (focusIds.includes(a.id) && !selectedId) ? 1 : 0},
+      properties: {id: a.id, name: a.name, brands: a.brands, pos: a.pos, kind: a.feature.properties?.kind || '', state: a.state, fill: a.fill, filled: a.focused ? 1 : 0, quiet: a.quiet ? 1 : 0, selected: a.id === selectedId || (focusIds.includes(a.id) && !selectedId) ? 1 : 0},
     }));
     map.getSource(SOURCE)?.setData({type: 'FeatureCollection', features});
-    for (const id of Object.values(LAYERS)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    for (const id of Object.values(layerIds)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
     return current;
   }
 
   function retheme() {
-    if (map.getLayer(LAYERS.outline)) map.setPaintProperty(LAYERS.outline, 'line-color', outlineColor());
+    for (const id of Object.values(layerIds)) if (id.startsWith(LAYERS.outline) && map.getLayer(id)) map.setPaintProperty(id, 'line-color', outlineColor());
     if (map.getLayer(LAYERS.selected)) map.setPaintProperty(LAYERS.selected, 'line-color', cssVar('--map-selected-stroke', '#176B82'));
     if (map.getLayer(LAYERS.zero)) map.setPaintProperty(LAYERS.zero, 'line-color', cssVar('--data-zero-outline', '#7D877F'));
   }
 
   function dispose() {
-    for (const id of Object.values(LAYERS)) if (map.getLayer(id)) map.removeLayer(id);
+    if (onSelect) { map.off('click', LAYERS.fill, select); map.off('mouseenter', LAYERS.fill, pointer); map.off('mouseleave', LAYERS.fill, unpointer); }
+    for (const id of Object.values(layerIds)) if (map.getLayer(id)) map.removeLayer(id);
     if (map.getSource(SOURCE)) map.removeSource(SOURCE);
   }
 
-  return {update, retheme, dispose, model: () => current, layerIds: LAYERS};
+  return {update, retheme, dispose, model: () => current, layerIds};
 }
 
 /**
@@ -148,7 +172,11 @@ export function installNeighborhoodLabels(map, container, options = {}) {
 export const QUIET_LABEL_MIN_ZOOM = 13.2;
 export const FOCUS_LABEL_MIN_ZOOM = 9.5;
 
-export function installAreaLabels(map, container, {onSelect, reservedBottom = () => 0, className = 'area-label', hostId = 'area-labels', hostLabel = 'พื้นที่บนแผนที่', minZoom = 0, maxZoom = Infinity, quietMinZoom = minZoom, focusMinZoom = minZoom, verb = 'กดเพื่อสำรวจ', detailZoomClass = true} = {}) {
+const brandsFirst = {count: a => a.brands, describe: (a, verb) => `${a.name}: ${a.brands} แบรนด์, ${a.pos} สาขา ${verb}`, tip: a => `${a.name} · ${a.brands} แบรนด์ · ${a.pos} สาขา`};
+/** Labels for an area set read by shops (กลุ่มร้านแว่น): the badge is the number of shops. */
+export const SHOPS_FIRST = Object.freeze({count: a => a.pos, describe: (a, verb) => `${a.name}: ${a.pos} สาขา, ${a.brands} แบรนด์ ${verb}`, tip: a => `${a.name} · ${a.pos} สาขา · ${a.brands} แบรนด์`});
+
+export function installAreaLabels(map, container, {onSelect, reservedBottom = () => 0, className = 'area-label', hostId = 'area-labels', hostLabel = 'พื้นที่บนแผนที่', minZoom = 0, maxZoom = Infinity, quietMinZoom = minZoom, focusMinZoom = minZoom, verb = 'กดเพื่อสำรวจ', detailZoomClass = true, reading = brandsFirst} = {}) {
   const host = document.createElement('div');
   host.id = hostId;
   host.className = 'area-labels';
@@ -226,9 +254,9 @@ export function installAreaLabels(map, container, {onSelect, reservedBottom = ()
       button.className = `${className} is-${a.state}${a.id === selectedId ? ' is-selected' : ''}${a.quiet ? ' is-quiet' : ''}`;
       button.innerHTML = `<span class="label-name"></span><span class="label-count data-number" aria-hidden="true"></span>`;
       button.querySelector('.label-name').textContent = a.name;
-      button.querySelector('.label-count').textContent = String(a.brands);
-      button.setAttribute('aria-label', `${a.name}: ${a.brands} แบรนด์, ${a.pos} สาขา ${verb}`);
-      button.title = `${a.name} · ${a.brands} แบรนด์ · ${a.pos} สาขา`;
+      button.querySelector('.label-count').textContent = String(reading.count(a));
+      button.setAttribute('aria-label', reading.describe(a, verb));
+      button.title = reading.tip(a);
       button.setAttribute('aria-pressed', String(a.id === selectedId));
       if (a.state === 'measured_zero') { button.classList.add('is-zero'); }
       button.onclick = () => onSelect?.(a.id);
