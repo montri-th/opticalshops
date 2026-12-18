@@ -35,7 +35,7 @@ export function buildNeighborhoodChartModel(rows = [], neighborhoods, segments =
       id: area.id, name: area.name, brands: brandNames.length, pos: area.pos,
       brandNames, exclusiveBrands, sharedBrands: brandNames.length - exclusiveBrands,
       segments: [...bySegment].map(([id, members]) => ({
-        id, name: registry.get(id) || (id === '__unclassified__' ? 'ยังไม่จัดกลุ่ม' : id),
+        id, name: registry.get(id) || (id === '__unclassified__' ? 'ยังไม่จัดประเภท' : id),
         brands: uniqueBrands(members).size, pos: members.length, brandNames: [...uniqueBrands(members)].sort(),
       })),
     };

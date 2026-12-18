@@ -32,6 +32,11 @@ const provinceTh = name => provinceByName(name)?.th || name || '';
 const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
 const SEGMENT_ORDER = Object.keys(SEGMENTS);
 const segIndex = id => Math.max(0, SEGMENT_ORDER.indexOf(id) + 1);
+/** The area unit the store card names (the page's lens): a registry ย่าน, or a กลุ่มร้านแว่น (js/groups.js). */
+const AREA = {label: 'ย่าน', outside: 'นอกย่านในทะเบียน'};
+export function setPanelUnit(lens) {
+  Object.assign(AREA, lens === 'group' ? {label: 'กลุ่มร้านแว่น', outside: 'ไม่อยู่ในกลุ่มร้านแว่น'} : {label: 'ย่าน', outside: 'นอกย่านในทะเบียน'});
+}
 
 export function link(url, label, cls = 'source-link') {
   const u = safeURL(url);
@@ -65,7 +70,7 @@ export const heading = (kind, text, id = '') => `<h3${id ? ` id="${esc(id)}"` : 
 function segmentBars(segmentMix, totalBrands) {
   if (!segmentMix.length) return '';
   const max = Math.max(1, ...segmentMix.map(s => s.brands));
-  return `<ul class="mix-list" aria-label="กลุ่มร้าน (แบรนด์ / สาขา)">${segmentMix.map(s => `
+  return `<ul class="mix-list" aria-label="ประเภทร้าน (แบรนด์ / สาขา)">${segmentMix.map(s => `
     <li><span class="mix-label"><i class="category-swatch category-${s.index}" aria-hidden="true"></i>${esc(s.name)}</span>
       <span class="mix-track" aria-hidden="true"><span class="mix-fill category-${s.index}" style="width:${Math.max(3, Math.round((s.brands / max) * 100))}%"></span></span>
       <span class="mix-value data-number" aria-label="${num(s.brands)} แบรนด์ ${num(s.pos)} สาขา" title="${num(s.brands)} แบรนด์ · ${num(s.pos)} สาขา">${num(s.brands)}<small>/${num(s.pos)}</small></span></li>`).join('')}</ul>`;
@@ -172,7 +177,7 @@ export function renderNeighborhood(profile) {
 
       <div class="detail-actions"><button type="button" class="btn" data-action="open-table">ดูสาขา</button><button type="button" class="btn quiet" data-action="open-charts">เปรียบเทียบย่าน</button></div>
     </section>
-    <section class="panel-section"><div class="section-heading">${heading('segment', 'กลุ่มร้าน')}<span class="hint">แบรนด์ / สาขา</span></div>${segmentBars(p.segmentMix, p.brands)}</section>
+    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภทร้าน')}<span class="hint">แบรนด์ / สาขา</span></div>${segmentBars(p.segmentMix, p.brands)}</section>
     ${venues}${brands}
     <section class="panel-section boundary"><div class="section-heading"><h3>ขอบเขตย่าน</h3><span class="hint">${esc(statusText)}</span></div>
       <p class="subtle">${esc(p.id)}${rai ? ` · ประมาณ ${num(rai)} ไร่` : ''}</p>
@@ -195,7 +200,7 @@ export function renderVenue(v) {
       <div class="metrics compact">${metricTile(v.brands, 'แบรนด์', 'brand')}${metricTile(v.pos, 'สาขา', 'store')}</div>
       ${v.externalId || v.source ? `<p class="links">${v.externalId ? link(`${SHOPPING_CENTER}?e=${encodeURIComponent(`venue:${v.externalId}`)}`, 'ดูสถานที่นี้ใน Shopping Center') : ''} ${v.source ? link(v.source, 'ศูนย์การค้านี้ใน CityMETER') : ''}</p>` : ''}
     </section>
-    <section class="panel-section"><div class="section-heading">${heading('segment', 'กลุ่มร้าน')}<span class="hint">แบรนด์ / สาขา</span></div>${segmentBars(v.segmentMix, v.brands)}</section>
+    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภทร้าน')}<span class="hint">แบรนด์ / สาขา</span></div>${segmentBars(v.segmentMix, v.brands)}</section>
     <section class="panel-section"><div class="section-heading">${heading('store', 'สาขา')}<span class="hint">${num(v.rows.length)}</span></div><ul class="outlet-list">${rows}</ul></section>`;
 }
 
@@ -218,7 +223,7 @@ export function renderStore(d) {
       <dl class="facts">
         <dt>สถานที่</dt><dd class="fact-venue">${r.venue ? venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'}) : ''}<span>${r.venue ? (d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)) : esc(d.channel)}${r.unitFloor ? ` · ชั้น/ยูนิต ${esc(r.unitFloor)}` : ''}</span></dd>
         <dt>พื้นที่</dt><dd>${esc(where) || 'แหล่งไม่ระบุจังหวัด'}</dd>
-        <dt>ย่าน</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : hasPoint(r) ? 'นอกย่านในทะเบียน' : 'ยังไม่มีพิกัด'}</dd>
+        <dt>${AREA.label}</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : hasPoint(r) ? AREA.outside : 'ยังไม่มีพิกัด'}</dd>
         <dt>แหล่ง</dt><dd>${esc(d.evidence || '—')}${d.review ? `<br><span class="hint">${esc(d.review)}</span>` : ''}</dd>
         <dt>พิกัด</dt><dd><span class="data-number">${esc(coords)}</span><br><span class="hint" title="${esc(d.geometry.note)}">${esc(d.geometry.label)}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
         <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>
@@ -244,7 +249,8 @@ export function renderFilterChips(values, labels) {
   if (values.channel) push('channel', labels.channel[values.channel] || values.channel);
   if (values.venue) push('venue', values.venue);
   if (values.neighborhood) push('neighborhood', labels.neighborhood[values.neighborhood] || values.neighborhood);
+  if (values.group) push('group', labels.group?.[values.group] || values.group);
   return chips.length ? `<ul class="filter-chips" aria-label="ตัวกรองที่ใช้อยู่">${chips.join('')}<li><button type="button" class="filter-chip clear-all" data-action="clear-filter" data-id="all">ล้างทั้งหมด</button></li></ul>` : '';
 }
 
-export {SEGMENT_SHORT, segIndex};
+export {SEGMENT_SHORT, segIndex, segmentBars};

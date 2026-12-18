@@ -31,6 +31,19 @@ This repository is CityMETER · Luxury Brands 0.8.4 (montri-th/luxurybrands) car
 - Rights (open owner decision): the master's `rights_gate` says public access is not a redistribution right. 0.1.0 publishes points like Luxury Brands, under the owner's request; 237 placed outlets take their point from Google Maps records. Options are in `DATA_METHOD.md` §9.
 - `opticalShops` (the codec dataset) is this repository's proposal; production has no optical dataset yet, so crumbs carry no `d`.
 
+## กลุ่มร้านแว่น (0.2.0)
+
+Owner 2026-12-18 14:21, VERBATIM: “ช่วยตรวจสอบ web demo ของเรา แล้วเสนอการปรับย่านการค้าที่พิจารณาเฉพาะ cluster ร้านแว่นใหม่ว่าควรปรับการแสดงผลอย่างไร เมื่อปรับแล้วจะได้ใช้ในการพิจารณาทำเลตั้งสาขาร้านแว่น … ช่วยนำเสนอแนวทางมาก่อน” — and at 14:47, on the proposal, VERBATIM (part): “เห็นด้วยกับพี่ครับ ลงมือเลย … ผมชอบประเด็นนี้ที่พี่แนะนำ "สาเหตุหลักน่าจะเป็นตลาดและใจกลางเมือง มากกว่าตัวคู่แข่ง …" ลองดูว่าเราสามารถจัดเป็นกลุ่มร้านแว่นอีกรูปแบบนึงได้อย่างไรจึงเหมาะสม เมื่อข้อมูลพร้อมแล้วพี่ลงมือปรับ demo web เลยแล้ว update google sheet ให้ทันสมัยเสมอกัน และให้ได้คุณภาพที่ Yolk MCP ดึงไปใช้ได้”. The proposal's recommended values stand: groups beside the registry neighbourhoods (not instead), roadside groups of 3 shops of 2 operators within 150 m, the first finding about markets.
+
+- Two lenses (`js/groups.js`): `group` กลุ่มร้านแว่น, the first view, and `hood` the registry ย่าน as before. The lens swaps `state.neighborhoods` and every row's `areaId` (`useLens`), so the layers, labels, focus, charts and table read either set; nothing else forks. The address writes `f.group=<OPC-TH id>` for a group and `lens=hood` for the ย่าน lens (an `f.neighborhood` opens it too); `gap=<OPM-TH id>` opens a market without an optical shop.
+- Groups come from `scripts/build-groups.py` (rule `opc-2026-12-18`, DATA_METHOD.md §10), never drawn by hand and never joined by name: a venue by its id; a market core (markets within 300 m of one another) with the shops whose own point is within 300 m or whose venue id is the market; a roadside run of at least 3 shops of 2 operators each within 150 m of the next. One shop is in one group at most. A shop likely inside a mall without a venue id waits outside every group (`metadata.likelyVenue`): the research master has to give it its id.
+- The group lens colours by shops per group (the same 41-sample `count` LUT by rank) and shows a group's kind in its outline only: solid in a venue, dashed by a market, dotted on a road (`installNeighborhoodLayers({kinds: true})`). Labels and the ranking chart read shops first (`SHOPS_FIRST`, `setChartUnit`).
+- The first finding is counted on the rows in view, never a constant: the share of the shops outside malls that stand within 300 m of a market, then the market group with most shops, which the first view frames (one group, up to z16.2).
+- Markets without an optical shop (`data/market-gaps.json`) are hollow rings from z8.5 and a ranked list: a market core with no shop of the register within 300 m and at least 5 chain grocery or pharmacy stores within the same 300 m. Those stores are a count of listed stores, never footfall or demand.
+- `tests/groups.test.js` keeps the groups built from the `data/optical.json` the page loads (SHA-256 in `metadata.inputs`): rebuild the groups after every data build.
+- Store types (`segment`) are called ประเภทร้าน on screen since 0.2.0 (they were กลุ่มร้าน), so กลุ่ม means one thing on the page.
+- The groups go back to the research master (new tabs, ChatGPT through a brief, Claude checks) after the data round of 18 Dec 2026 is verified, so the sheet and the demo hold the same groups.
+
 ## Shared shell
 
 - `js/shell/` is citymeter-shell (`js/shell/manifest.json` names the version), the same bytes as in every other demo. Never edit it in one repository: change it in every repository that carries it and rebuild `js/shell/manifest.json` from the bytes (`tests/shell.test.js`, the same file everywhere, checks each hash). `navigation.css` and the control font are shared bytes too.
@@ -50,11 +63,12 @@ This repository is CityMETER · Luxury Brands 0.8.4 (montri-th/luxurybrands) car
 
 - 0.1.0 (2026-12-09, cache tag `20261209-r1`): the first release.
 - 0.1.1 (2026-12-09, cache tag `20261209-r2`): on montri-th.github.io at 1536 × 784 the first view opened at z11.3 and the three neighbourhood labels did not show (they began at z11.5), and once shown they stood on their own pins. A focused neighbourhood is now named from z9.5 (`FOCUS_LABEL_MIN_ZOOM`), and an area smaller on screen than its label is named above it, stacked, then below (`installAreaLabels`); quiet labels still wait for z13.2.
+- 0.2.0 (2026-12-18, cache tag `20261218-r2`): กลุ่มร้านแว่น — the group lens as the first view, the ย่าน lens beside it, markets without an optical shop, store types renamed ประเภทร้าน (section above). Data from the research master exported 18 Dec 2026 15:32 after ChatGPT's round of venue ids and districts that Claude checked (3,216 rows, 3,194 listed, 362 venues); the neighbourhood registry stays at Commercial District `59a62a65` as in 0.1.x; groups computed 18 Dec 2026.
 - 0.1.7 (2026-12-14, cache tag `20261214-r1`): the research sheet's link and id left the public files, at the owner's request (`data/optical.json` `meta.master`, the brief's `data.master`, the quotes in this file and in PRODUCT_STATEMENT.md, and `scripts/build-data.py`, which no longer writes it); the sheet is named by its title, tab, export date and SHA-256. `tests/publication-hygiene.test.js` keeps a sheet, document or Drive file id out of the tree.
 
 ## Release checklist
 
-1. `npm test` (136 tests at 0.1.0).
+1. After a data build, `scripts/build-groups.py` (DATA_METHOD.md §12), then `npm test` (136 tests at 0.1.0, 174 at 0.2.0).
 2. Render Thai and English, desktop and 393 px, light and dark; `__citymeterI18n.missing` empty; no console errors.
 3. Bump `package.json`, `design-intent.json`, `handoff/product-brief.json` and the cache tag `?v=YYYYMMDD-rN` in `index.html` together.
 4. Push to `main` (GitHub Pages), then `npm run verify:live`; citymeter.pages.dev follows within the hour (montri-th/citymeter-pages-deploy) or by dispatching its workflow.

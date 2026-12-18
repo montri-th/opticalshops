@@ -516,3 +516,30 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0s !important; transition-duration: 0s !important; }
 }
+
+/* ---------- กลุ่มร้านแว่น lens (0.2.0) ---------- */
+/* The lens switch: two plain toggles under the question, one pressed; no decorative rail or bracket (LDS). */
+.lens-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.lens-switch[hidden] { display: none; }
+.lens-label { font-size: 12px; color: var(--text-secondary); margin-right: 2px; }
+.lens-switch button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--surface-card); color: var(--text-primary); font-size: 13px; }
+.lens-switch button[aria-pressed="true"] { background: var(--surface-alt); border-color: var(--border-emphasis); font-weight: 600; }
+.lens-switch button:focus-visible { outline: 2px solid var(--map-focus-stroke); outline-offset: 2px; }
+/* A group's kind is its line, never its colour: solid in a venue, dashed by a market, dotted on a road (js/map-layers.js). */
+.kind-line { display: inline-block; flex: none; width: 18px; height: 0; margin: 0 6px 3px 0; vertical-align: middle; border-top: 2px solid var(--border-emphasis); }
+.kind-line.kind-market { border-top-style: dashed; }
+.kind-line.kind-roadside { border-top-style: dotted; border-top-width: 3px; }
+.eyebrow .kind-line { margin-bottom: 2px; }
+/* A market with no optical shop in the register: a hollow ring, as on the map. */
+.gap-ring { display: inline-block; flex: none; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; border-radius: 50%; border: 1.6px solid var(--map-marker-stroke); box-shadow: 0 0 0 1.5px var(--map-marker-halo); background: transparent; }
+.legend-kinds span { display: inline-flex; align-items: center; }
+.legend-kinds[hidden] { display: none; }
+.map-panel.is-province-zoom .legend-kinds { display: none; }
+/* Kind rows read like the store-type bars; a row with groups is a button to the largest one. */
+.kind-list li { display: block; }
+.kind-row { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 64px; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 6px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; text-align: left; font-size: 12px; color: inherit; }
+button.kind-row:hover { background: var(--surface-alt); }
+.kind-row.is-quiet { color: var(--text-metadata); }
+.kind-fill { background: var(--border-emphasis); }
+.gap-list .rank-row { grid-template-columns: 22px minmax(0, 1fr) 64px; }
+.gap-list .rank-value small { display: block; font-size: 11px; color: var(--text-metadata); }
