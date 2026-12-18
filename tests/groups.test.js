@@ -25,9 +25,23 @@ test('the groups were built from the optical file the page loads, under a named 
   assert.equal(gaps.meta.inputs.optical.sha256, sha('../data/optical.json'));
   assert.equal(groups.metadata.inputs.neighborhoods.sha256, sha('../data/neighborhoods.geojson'));
   assert.match(groups.metadata.rules.ruleVersion, /^opc-\d{4}-\d{2}-\d{2}$/);
-  for (const k of ['shoppingcenter', 'hospital', 'transit', 'grocery', 'pharmacy']) {
+  for (const k of ['shoppingcenter', 'hospital', 'transit', 'grocery', 'pharmacy', 'districts', 'districtNames']) {
     assert.match(groups.metadata.inputs[k].commit, /^[0-9a-f]{40}$/, `${k} commit`);
     assert.match(groups.metadata.inputs[k].sha256, /^[0-9a-f]{64}$/, `${k} sha256`);
+  }
+});
+
+test('every group and every market without an optical shop names its official district by code (0.2.1, Yolk MCP)', () => {
+  const provinces = new Map(JSON.parse(bytes('../data/provinces.geojson')).features.map(f => [f.properties.code, f.properties]));
+  const thai = /[\u0e00-\u0e7f]/, latin = /[A-Za-z]/;
+  for (const x of [...groups.features.map(f => f.properties), ...gaps.markets]) {
+    assert.match(x.districtCode, /^[1-9]\d{3}$/, `${x.id}: a four-digit district code`);
+    assert.ok(thai.test(x.district) && !latin.test(x.district), `${x.id}: a Thai district name, not ${x.district}`);
+    assert.ok(x.districtEn && !thai.test(x.districtEn), `${x.id}: the district's English`);
+    assert.ok(provinces.has(x.provinceCode), `${x.id}: province ${x.provinceCode}`);
+  }
+  for (const f of groups.features) {
+    assert.equal(provinces.get(f.properties.provinceCode).nameEn, f.properties.province, `${f.properties.id}: the district lies in the province of most of its shops`);
   }
 });
 

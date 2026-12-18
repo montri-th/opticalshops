@@ -7,11 +7,11 @@
   "registry": "CityMETER demo family venue logo registries by venue id: montri-th/shoppingcenter data/venue-logos.json (venues, 01_VENUES ids) and montri-th/luxurybrands data/venue-logos.json (centers, CityMETER Shopping Center ids)",
   "masterTab": "The research master tab 10_VENUE_LOGOS has no collected file in this round; its rows are not used.",
   "centersWithLogo": 81,
-  "centers": 362,
+  "centers": 360,
   "expected": 81,
   "pending": [],
   "status": "complete",
-  "coverage": "81 of 362 venues have a logo in the CityMETER demo family; the others show their names.",
+  "coverage": "81 of 360 venues have a logo in the CityMETER demo family; the others show their names.",
   "rights": "Venue marks remain the property of their owners; collecting a file is not a trademark licence.",
   "licenseNote": "โลโก้สถานที่เป็นของเจ้าของเครื่องหมาย การเก็บไฟล์ไว้แสดงในเดโมไม่ใช่ใบอนุญาตใช้เครื่องหมายการค้า"
  },
