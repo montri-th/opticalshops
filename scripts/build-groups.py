@@ -140,7 +140,9 @@ def main():
     hoods = json.load(open(a.neighborhoods, encoding='utf-8'))['features']
     sc_path = Path(a.shoppingcenter) / 'data/venues.json'
     venues_all = json.load(open(sc_path, encoding='utf-8'))['rows']
-    venues = [v for v in venues_all if v.get('tier') != 'historical' and v.get('countRole') != 'duplicate_candidate_hold'
+    # The venue registry's supply (Shopping Center DATA_METHOD.md: countable, not a future project, not closed), located,
+    # without the possible duplicates; a `historical` tier is a venue defined on past evidence and still supply.
+    venues = [v for v in venues_all if v.get('status') == 'supply' and v.get('countRole') != 'duplicate_candidate_hold'
               and v.get('located') and ok(v.get('lat'), v.get('lon'))]
     markets = [v for v in venues if v.get('group') == 'market']
     malls = [v for v in venues if v.get('group') in MALL_KINDS]

@@ -11,12 +11,12 @@ const fixture = (id, name, extra = {}) => ({id, name, spriteId: `logo-${id}`, so
   sourceSHA256: 'a'.repeat(64), mime: 'image/svg+xml', width: 320, height: 160, ...extra});
 beforeEach(() => configureBrandLogos(catalog, rows));
 
-test('57 approved logos cover 2,670 of 3,146 listed outlets; independent shops show their names', () => {
+test('57 approved logos cover 2,703 of 3,194 listed outlets; independent shops show their names', () => {
   const before = JSON.stringify(rows);
   const coverage = configureBrandLogos(catalog, rows);
-  assert.equal(coverage.totalRows, 3146);
-  assert.equal(coverage.matchedRows, 2670);
-  assert.equal(coverage.totalBrands, 470);
+  assert.equal(coverage.totalRows, 3194);
+  assert.equal(coverage.matchedRows, 2703);
+  assert.equal(coverage.totalBrands, 483);
   assert.equal(coverage.catalogBrands, 57);
   assert.equal(coverage.matchedIdentities, 57);
   assert.deepEqual(coverage.invalidCatalog, [], 'every catalog record passes the registry rules');
@@ -24,7 +24,7 @@ test('57 approved logos cover 2,670 of 3,146 listed outlets; independent shops s
   assert.equal(coverage.complete, false, 'most brands are independent shops with no logo in the research master');
   // Chains, boutiques and sunglass brands carry logos; the association register and the manufacturer lists carry none.
   const bySegment = segment => { const r = rows.filter(x => x.segment === segment); return [r.filter(x => getBrandLogo(x.brand)).length, r.length]; };
-  assert.deepEqual(bySegment('optical_network'), [2537, 2540]);
+  assert.deepEqual(bySegment('optical_network'), [2570, 2573]);
   assert.deepEqual(bySegment('specialist_boutique'), [42, 42]);
   assert.deepEqual(bySegment('sunglasses_fashion'), [52, 52]);
   assert.deepEqual(bySegment('independent_discovered'), [0, 308]);
