@@ -43,9 +43,9 @@ test('buildProvinceModel counts distinct brands and outlets per province with th
   const bkk = model.provinces.find(p => p.code === 'BKK');
   const bkkRows = rows.filter(r => r.province === 'Bangkok');
   assert.equal(bkk.pos, bkkRows.length);
-  assert.equal(bkk.pos, 681);
+  assert.equal(bkk.pos, 683);
   assert.equal(bkk.brands, new Set(bkkRows.map(r => r.brand)).size);
-  assert.equal(bkk.brands, 130);
+  assert.equal(bkk.brands, 131);
   assert.equal(bkk.state, 'measured');
   assert.equal(model.classes.max, Math.max(...model.provinces.map(p => p.brands)));
   assert.equal(model.classes.steps, 41);

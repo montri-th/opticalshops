@@ -19,7 +19,7 @@ test('overview insights follow the chart model and name the area with the most b
   const o = buildOverviewInsights(rows, geojson, segments);
   const m = buildNeighborhoodChartModel(rows, geojson, segments);
   assert.equal(o.areaCount, m.areaCount);
-  assert.equal(o.totalBrands, 483);
+  assert.equal(o.totalBrands, 486);
   assert.equal(o.ranking[0].id, RAMINTRA);
   assert.equal(o.mostExclusive.exclusiveBrands, Math.max(...m.areas.map(a => a.exclusiveBrands)));
 });

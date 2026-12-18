@@ -32,6 +32,8 @@ export function registerDataNames(data, provinces, neighborhoods, places = []) {
   if (LANG !== 'en' || !data) return;
   // กลุ่มร้านแว่น and markets without an optical shop are named after a venue: its English when the registry has one.
   registerNames(places.filter(x => x?.name && x.nameEn && !THAI.test(x.nameEn) && x.nameEn !== x.name).map(x => [x.name, x.nameEn]));
+  // Their district is the official one by code (0.2.1), with its English from the same register.
+  registerNames(places.filter(x => x?.district && x.districtEn && THAI.test(x.district)).map(x => [x.district, x.districtEn]));
   registerNames((provinces?.features || []).map(f => [f.properties?.name, f.properties?.nameEn]).filter(([th, en]) => th && en));
   registerNames((data.centers || []).filter(c => c.nameEn && !THAI.test(c.nameEn)).map(c => [c.name, c.nameEn]));
   const thai = new Set();
@@ -43,9 +45,9 @@ export function registerDataNames(data, provinces, neighborhoods, places = []) {
     for (const v of [f.properties?.name, ...(f.properties?.aliases || [])]) if (v && THAI.test(v)) thai.add(v);
   }
   for (const x of places) {
-    // A roadside group is named “ริมถนน <district>”: js/lang-en.js reads the words, the district stays as written.
+    // A roadside group is named “ริมถนน <district>”: js/lang-en.js reads the words and the district's English.
     if (x?.name && THAI.test(x.name) && !/^ริมถนน/.test(x.name) && !(x.nameEn && !THAI.test(x.nameEn))) thai.add(x.name);
-    if (x?.district && THAI.test(x.district)) thai.add(x.district);
+    if (x?.district && THAI.test(x.district) && !x.districtEn) thai.add(x.district);
   }
   keepThai([...thai]);
 }

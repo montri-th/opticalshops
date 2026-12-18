@@ -18,11 +18,11 @@ test('the default reading is the rows the sources list; review rows stay in "all
   assert.deepEqual(filterRows(rows, {cohort: 'review'}).map(r => r.id), ['d']);
 });
 
-test('the built data keeps every research-master row: 3,216 = 3,194 listed + 22 in review', () => {
+test('the built data keeps every research-master row: 3,216 = 3,200 listed + 16 in review', () => {
   const data = JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url)));
   assert.equal(data.rows.length, 3216);
-  assert.equal(filterRows(data.rows).length, 3194);
-  assert.equal(filterRows(data.rows, {cohort: 'review'}).length, 22);
+  assert.equal(filterRows(data.rows).length, 3200);
+  assert.equal(filterRows(data.rows, {cohort: 'review'}).length, 16);
   assert.equal(new Set(data.rows.map(r => r.id)).size, data.rows.length, 'one row per outlet id');
   for (const r of data.rows) {
     assert.ok(SEGMENTS[r.segment], `${r.id} segment ${r.segment}`);

@@ -1,3 +1,36 @@
+# Verification record — release 0.2.0 (2026-12-18)
+
+Dataset: the Optical shops research master exported 18 Dec 2026 15:32 (+07:00) after ChatGPT's round of venue ids and districts (SHA-256 `d352eb37a14f…`, 3,216 rows, 3,194 listed, asOf 2026-10-25); the neighbourhood registry stays at Commercial District `59a62a65`; groups computed 18 Dec 2026 (rule `opc-2026-12-18`). Each level below is reported on its own.
+
+## The research master round behind the data (export, scripted)
+
+Claude compared the export of 15:32 with the one taken before ChatGPT's round (`openpyxl`, cell by cell): the same 3,216 rows in the same order; only the columns the brief allowed changed (venue ids and their status, district, subdistrict, postcode, province, one point and the row's change fields); the other tabs unchanged apart from a new tab 16; 99_CHANGE_LOG kept its 23 rows and gained 116. 228 new venue links (670 in all); 8 sampled links matched the shop's name and address; 19 links name registry ids that the Shopping Center demo does not carry, so they stay unlinked here.
+
+## Automated (unit)
+
+`npm test` — **174/174 passed** (Node 22) at commit `05cc917`.
+
+## Rendered harness (local, Playwright + Chromium in the container)
+
+MapLibre 5.6.2 from npm (the pinned SRI bytes), the basemap and sign-in requests aborted. Thai and English at desktop width, the phone layout and the dark theme: no page errors, `window.__citymeterI18n.missing` empty after walking the overview, a market without an optical shop, a group, the ย่าน lens and the charts.
+
+## Live byte check (GitHub Pages)
+
+`npm run verify:live` against https://montri-th.github.io/opticalshops/ with the manifest rebuilt at `33b5490` (the merge of #10, 225 files): **193 ok, 0 failed**.
+
+## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-18)
+
+Published by citymeter-pages-deploy run 50258990465 (workflow dispatch, `publish=true`); the run before it (50258768269) stopped on an HTTP 503 from montri-th.github.io/restaurant while taking its snapshot, unrelated to this release.
+
+- Workflow log: the demo family check (site and live) passed and **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.0, cache tag `20261218-r2`, citymeter-shell 0.7.5.
+- `/opticalshops/` in Thai at desktop width, dark: the group lens opens on ตลาดมหาชัย (`OPC-TH-D5991C175D`) at z16.1, pitch 56°, with the first finding (51% of the shops outside malls within 300 m of a market) and the panel's 483 brands, 3,194 outlets, 977 groups and 176 markets without an optical shop; no partial-load notice.
+- English: overview, a market without an optical shop, a group, the ย่าน lens and the charts — `missing` empty.
+- A 393 × 740 frame (`?lean=phone`) in dark and light: the finding card at the bottom, labels and pins clear. The browser's theme setting for this demo was put back to Auto afterwards.
+
+## Not checked here
+
+Safari and a physical phone, a full accessibility audit, and whether the sheet lists every optical shop in Thailand (the register under-counts independent shops; DATA_METHOD.md §11).
+
 # Verification record — release 0.1.1 (2026-12-09)
 
 Dataset: the Optical shops research sheet, checked on 2026-10-25 (`datasetCheckedOn`); the dataset registry (R01_DATASETS, row `research.TH.optical`, Location) read on 2026-12-09. Each level below is reported on its own: unit tests, the rendered harness, the live byte check and the live browser checks. None of them is a blanket LDS, accessibility or market-completeness certificate.

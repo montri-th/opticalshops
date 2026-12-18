@@ -4,7 +4,7 @@
     python3 -I scripts/build-groups.py --optical data/optical.json --neighborhoods data/neighborhoods.geojson \
         --shoppingcenter <montri-th/shoppingcenter checkout> --hospital <montri-th/hospital checkout> \
         --transit <montri-th/transit checkout> --grocery <montri-th/grocery checkout> \
-        --pharmacy <montri-th/pharmacy checkout> [--out data]
+        --pharmacy <montri-th/pharmacy checkout> --company <montri-th/company checkout> [--out data]
 
 Owner 2026-12-18 14:47, VERBATIM (part): “ผมชอบประเด็นนี้ที่พี่แนะนำ "สาเหตุหลักน่าจะเป็นตลาดและใจกลางเมือง มากกว่าตัวคู่แข่ง …"
 ลองดูว่าเราสามารถจัดเป็นกลุ่มร้านแว่นอีกรูปแบบนึงได้อย่างไรจึงเหมาะสม เมื่อข้อมูลพร้อมแล้วพี่ลงมือปรับ demo web เลย …”
@@ -50,6 +50,7 @@ MALL_WORDS = re.compile(r'โรบินสัน|robinson|บิ๊กซี|b
                         r'เทอร์มินอล|terminal ?21|ไอคอนสยาม|iconsiam|พารากอน|paragon|เอ็มโพเรียม|emporium|เอ็มควอเทียร์|emquartier|'
                         r'ฟอร์จูน|fortune|แฟชั่นไอส์แลนด์|fashion island|ซีคอนสแควร์|เดอะมาร์เก็ต|the market|เมเจอร์|major|ท็อปส์|tops|'
                         r'ห้างสรรพสินค้า|ศูนย์การค้า|พลาซ่า|plaza|มอลล์|mall|zen\b|เซ็น|mercury|เมอร์คิวรี่|ชิดลม|chidlom', re.I)
+THAI = re.compile('[\u0e00-\u0e7f]')
 FWD = Transformer.from_crs('EPSG:4326', 'EPSG:32647', always_xy=True)
 INV = Transformer.from_crs('EPSG:32647', 'EPSG:4326', always_xy=True)
 
@@ -115,6 +116,49 @@ def in_geometry(lon, lat, geom):
     return False
 
 
+def load_districts(sc_root, gazetteer):
+    """The official districts the Shopping Center demo carries (RTSD 2019 polygons, CityMETER production lv1 codes):
+    full-resolution rings from data/districts/<province>.geojson, English names from data/districts.geojson, and Thai
+    names by code from the CityMETER production gazetteer as the Company demo carries it (data/index.json): the polygons'
+    own Thai names are cut at 16 letters (เมืองนครศรีธรรมร) or spelled the old way for 6 of 928 districts."""
+    names = {f['properties']['code']: dict(f['properties']) for f in json.load(open(sc_root / 'data/districts.geojson', encoding='utf-8'))['features']}
+    gz = json.load(open(gazetteer, encoding='utf-8'))['districts']
+    for code, th, prov in zip(gz['code'], gz['th'], gz['p']):
+        if code in names and th:
+            assert names[code].get('province') == prov, f'district {code}: province {prov} in the gazetteer'
+            names[code]['th'] = th
+    polys, digest = [], hashlib.sha256()
+    for path in sorted((sc_root / 'data/districts').glob('*.geojson')):
+        digest.update(path.name.encode() + b'\0' + path.read_bytes())
+        for f in json.load(open(path, encoding='utf-8'))['features']:
+            geom = f['geometry']
+            parts = geom['coordinates'] if geom['type'] == 'MultiPolygon' else [geom['coordinates']]
+            rings = [[np.asarray(r, float)[:, :2] for r in poly] for poly in parts if poly]
+            outer = np.vstack([poly[0] for poly in rings])
+            polys.append((*outer.min(axis=0), *outer.max(axis=0), f['properties']['code'], rings))
+    digest.update(b'names\0' + (sc_root / 'data/districts.geojson').read_bytes())
+    return names, polys, digest.hexdigest()
+
+
+def ring_has(x, y, r):
+    x1, y1, x2, y2 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
+    cross = (y1 > y) != (y2 > y)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        xs = (x2 - x1) * (y - y1) / (y2 - y1) + x1
+    return bool(np.count_nonzero(cross & (x < xs)) % 2)
+
+
+def district_at(lon, lat, names, polys):
+    """The district containing a point: {code, th, en, province} or None (the point lies outside every polygon)."""
+    for x0, y0, x1, y1, code, rings in polys:
+        if x0 <= lon <= x1 and y0 <= lat <= y1:
+            for poly in rings:
+                if ring_has(lon, lat, poly[0]) and not any(ring_has(lon, lat, h) for h in poly[1:]):
+                    p = names.get(code, {})
+                    return {'code': code, 'th': p.get('th') or '', 'en': p.get('en') or '', 'province': p.get('province') or ''}
+    return None
+
+
 def commit_of(path):
     try:
         return subprocess.run(['git', '-C', str(path), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
@@ -128,7 +172,7 @@ def sha256_file(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    for k in ('optical', 'neighborhoods', 'shoppingcenter', 'hospital', 'transit', 'grocery', 'pharmacy'):
+    for k in ('optical', 'neighborhoods', 'shoppingcenter', 'hospital', 'transit', 'grocery', 'pharmacy', 'company'):
         ap.add_argument('--' + k, required=True)
     ap.add_argument('--out', default=str(Path(__file__).resolve().parent.parent / 'data'))
     a = ap.parse_args()
@@ -145,6 +189,8 @@ def main():
     venues = [v for v in venues_all if v.get('status') == 'supply' and v.get('countRole') != 'duplicate_candidate_hold'
               and v.get('located') and ok(v.get('lat'), v.get('lon'))]
     markets = [v for v in venues if v.get('group') == 'market']
+    gz_path = Path(a.company) / 'data/index.json'
+    d_names, d_polys, d_sha = load_districts(Path(a.shoppingcenter), gz_path)
     malls = [v for v in venues if v.get('group') in MALL_KINDS]
     mk_xy = utm([v['lat'] for v in markets], [v['lon'] for v in markets])
     ml_xy = utm([v['lat'] for v in malls], [v['lon'] for v in malls])
@@ -244,6 +290,7 @@ def main():
     brand_shops = Counter(r['brand'] for r in rows if r['cohort'] == 'listed')
     by_id = {v['id']: v for v in venues_all}
     features = []
+    by_polygon = Counter()
     for key, gr in groups.items():
         kind, anchor, rs = gr['kind'], gr['anchor'], gr['rows']
         listed = [r for r in rs if r['cohort'] == 'listed']
@@ -287,6 +334,14 @@ def main():
         sxy = utm([p[0] for p in shape_pts], [p[1] for p in shape_pts])
         cx, cy = sxy.mean(axis=0)
         clon, clat = INV.transform(cx, cy)
+        # The district is the official district containing the centre (else the first of its points that lies in one);
+        # a registry address or a shop row can name a district in English or not at all.
+        here = district_at(float(clon), float(clat), d_names, d_polys)
+        for la, lo in ([] if here else shape_pts):
+            if (here := district_at(float(lo), float(la), d_names, d_polys)):
+                break
+        by_polygon[bool(here)] += 1
+        district = here['th'] if here else (district if THAI.search(district or '') else '')
         if kind == 'roadside':
             name = f'ริมถนน {district}'.strip() if district else 'ริมถนน'
         prov = Counter(r['province'] for r in listed).most_common(1)[0][0]
@@ -294,7 +349,8 @@ def main():
         dist_to = lambda tree: int(round(float(tree.query([[cx, cy]])[0][0]) / 10) * 10)
         ops = {op(r) for r in listed}
         props = {
-            'id': gid(kind, anchor), 'kind': kind, 'name': name, 'nameEn': name_en, 'province': prov, 'district': district,
+            'id': gid(kind, anchor), 'kind': kind, 'name': name, 'nameEn': name_en, 'province': prov, 'provinceCode': (here or {}).get('province', ''),
+            'district': district, 'districtEn': (here or {}).get('en', ''), 'districtCode': (here or {}).get('code', ''),
             'shops': len(listed), 'brands': len({r['brand'] for r in listed}), 'operators': len(ops),
             'chainShops': sum(1 for r in listed if brand_shops[r['brand']] > 1),
             'singleShops': sum(1 for r in listed if brand_shops[r['brand']] == 1),
@@ -331,11 +387,13 @@ def main():
         counts = [len(gro_tree.query_ball_point(p, REACH_M)) + len(pha_tree.query_ball_point(p, REACH_M)) for p in mxy]
         m = markets[idx[int(np.argmax(counts))]]
         nearest = float(min(opt_tree.query(p)[0] for p in mxy))
-        prov_code = m.get('provinceCode') or ''
+        here = district_at(float(m['lon']), float(m['lat']), d_names, d_polys)
+        prov_code = (here or {}).get('province') or m.get('provinceCode') or ''
+        gap_district = here['th'] if here else (m.get('addrDistrict') if THAI.search(m.get('addrDistrict') or '') else '')
         gaps.append({'id': 'OPM-TH-' + hashlib.sha256(f'gap:{core_anchor[rt]}'.encode()).hexdigest()[:10].upper(),
                      'name': m.get('name') or '', 'nameEn': m.get('nameEn') or '', 'marketId': m['id'], 'markets': len(idx),
                      'latitude': round(float(m['lat']), 6), 'longitude': round(float(m['lon']), 6),
-                     'provinceCode': prov_code, 'district': m.get('addrDistrict') or '',
+                     'provinceCode': prov_code, 'district': gap_district or '', 'districtEn': (here or {}).get('en', ''), 'districtCode': (here or {}).get('code', ''),
                      'grocery': len(gro), 'pharmacy': len(pha), 'chainStores': len(gro) + len(pha),
                      'nearestOpticalM': int(round(nearest / 10) * 10)})
     gaps.sort(key=lambda x: (-x['chainStores'], x['nearestOpticalM'] * -1, x['id']))
@@ -354,16 +412,22 @@ def main():
         'transit': {'repository': 'https://github.com/montri-th/transit', 'commit': commit_of(a.transit), 'file': 'data/transit.json', 'sha256': sha256_file(tr_path)},
         'grocery': {'repository': 'https://github.com/montri-th/grocery', 'commit': commit_of(a.grocery), 'file': 'data/grocery.json', 'sha256': sha256_file(gr_path)},
         'pharmacy': {'repository': 'https://github.com/montri-th/pharmacy', 'commit': commit_of(a.pharmacy), 'file': 'data/pharmacies.json', 'sha256': sha256_file(ph_path)},
+        'districts': {'repository': 'https://github.com/montri-th/shoppingcenter', 'commit': commit_of(a.shoppingcenter),
+                      'file': 'data/districts.geojson + data/districts/*.geojson', 'sha256': d_sha,
+                      'note': 'sha256 over each detail file (name, NUL, bytes) in name order, then the names file'},
+        'districtNames': {'repository': 'https://github.com/montri-th/company', 'commit': commit_of(a.company), 'file': 'data/index.json (districts: code, th, p)', 'sha256': sha256_file(gz_path)},
     }
     rules = {'ruleVersion': RULE_VERSION, 'marketLinkM': LINK_M, 'marketReachM': REACH_M, 'roadsideLinkM': ROAD_M, 'roadsideMinShops': 3,
              'roadsideMinOperators': 2, 'likelyVenueM': MALL_M, 'railMaxM': RAIL_MAX_M, 'outlineBufferM': BUFFER_M, 'venueOutlineBufferM': VENUE_BUFFER_M, 'gapMinChainStores': GAP_MIN_CHAIN,
-             'operator': 'operator group from the research master, else the brand id', 'singleShop': 'a brand with one listed outlet in the register'}
+             'operator': 'operator group from the research master, else the brand id', 'singleShop': 'a brand with one listed outlet in the register',
+             'district': 'the official district containing the group centre (RTSD 2019 polygons with CityMETER production lv1 codes, as the Shopping Center demo carries them)'}
     meta = {
         'dataset': 'CityMETER Optical Shops — กลุ่มร้านแว่น (optical-shop groups)', 'builtOn': date.today().isoformat(),
         'rules': rules, 'inputs': inputs,
         'anchors': {'markets': len(markets), 'marketCores': len(cores), 'mallLikeVenues': len(malls), 'hospitals': len(hosp),
                     'railStations': len(stations), 'groceryPoints': len(grocery), 'pharmacyPoints': len(pharmacy)},
         'listed': len(listed), 'groups': dict(Counter(f['properties']['kind'] for f in features)),
+        'districtByPolygon': by_polygon[True], 'districtWithoutPolygon': by_polygon[False],
         'listedByKind': dict(in_kind), 'listedByBasis': dict(sorted(tally.items())),
         'outsideVenues': len(outside), 'nearMarket': len(near_market),
         'likelyVenue': sorted(r['id'] for r in rows if basis.get(r['id']) == 'likely_venue'),
