@@ -543,3 +543,5 @@ button.kind-row:hover { background: var(--surface-alt); }
 .kind-fill { background: var(--border-emphasis); }
 .gap-list .rank-row { grid-template-columns: 22px minmax(0, 1fr) 64px; }
 .gap-list .rank-value small { display: block; font-size: 11px; color: var(--text-metadata); }
+
+.place-switch { margin-top: 6px; }

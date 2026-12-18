@@ -31,13 +31,16 @@ data/provinces.geojson), neighbourhoods from the central neighbourhood registry 
 Commercial District (data/boundaries.geojson + data/neighborhoods.json). Venue buildings come from the Shopping
 Center demo (venue ids) and the Luxury Brands demo (CityMETER Shopping Center ids), OpenStreetMap-derived, ODbL.
 """
-import argparse, hashlib, json, math, re, sys
+import argparse, copy, hashlib, json, math, re, sys
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
 import openpyxl
 from shapely.geometry import Point, shape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import point_codec  # noqa: E402
 from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -404,7 +407,12 @@ def main():
     data = {'meta': meta, 'rows': rows, 'centers': centers_out, 'brands': brands_out}
 
     out.mkdir(parents=True, exist_ok=True)
-    dump(out / 'optical.json', data)
+    # The published file carries no readable coordinates (owner 2026-12-18 16:24; scripts/point_codec.py): the points
+    # are packed, and a point's source link (often a map link with the coordinates in it) is not published.
+    published = copy.deepcopy(data)
+    for x in published['rows']:
+        x.pop('coordinateSource', None)
+    dump(out / 'optical.json', point_codec.pack(published))
     dump(out / 'neighborhoods.geojson', {'type': 'FeatureCollection', 'name': 'CityMETER central neighbourhood registry (optical subset)', 'metadata': hood_meta, 'features': hoods})
     dump(out / 'provinces.geojson', {'type': 'FeatureCollection', 'metadata': {
         'source': prov_src['metadata'].get('source'), 'sourceRepository': 'https://github.com/montri-th/commercialdistrict',

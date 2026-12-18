@@ -30,6 +30,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
@@ -37,6 +38,9 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 from scipy.spatial import ConvexHull, cKDTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import point_codec  # noqa: E402  (data/optical.json packs its points)
 
 RULE_VERSION = 'opc-2026-12-18'
 LINK_M, REACH_M, ROAD_M, MALL_M, BUFFER_M = 300, 300, 150, 80, 50
@@ -178,7 +182,7 @@ def main():
     a = ap.parse_args()
     out = Path(a.out)
 
-    opt = json.load(open(a.optical, encoding='utf-8'))
+    opt = point_codec.unpack(json.load(open(a.optical, encoding='utf-8')))
     rows = opt['rows']
     centers = {c['id']: c for c in opt['centers']}
     hoods = json.load(open(a.neighborhoods, encoding='utf-8'))['features']

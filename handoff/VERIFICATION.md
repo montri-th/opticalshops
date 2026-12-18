@@ -1,3 +1,34 @@
+# Verification record — release 0.2.1 (2026-12-18)
+
+Dataset: the Optical shops research master exported 18 Dec 2026 15:57 (+07:00) after ChatGPT's quality round (SHA-256 `db8118aa…ef7be3`, 3,216 rows, 3,200 listed, asOf 2026-10-25); groups rebuilt with the official district of every group (rule `opc-2026-12-18`, unchanged).
+
+## The research master round behind the data (export, scripted)
+
+Claude compared the export of 15:57 with the one of 15:32 (`openpyxl`, cell by cell, and a re-run of the 510-issue list): 509 of the 510 listed issues gone and no new one in the tab (one row still has no province: its branch name does not say where it is); the same 3,216 rows in the same order; 440 rows changed in the brief's columns only (notes 338, district 128, dates, 15 held points, 4 venue links back to candidates, 6 provinces, 3 subdistricts); every URL that left a note is in a URL column of the same row; no point from Google Maps; 99_CHANGE_LOG kept its rows and gained 19.
+
+## Automated (unit)
+
+`npm test` — **175/175 passed** (Node 22) at commit `11599b1`.
+
+## Rendered harness (local, Playwright + Chromium in the container)
+
+Thai and English at 1536 px through the first view, every group, a market without an optical shop, a group, a shop, the ย่าน lens and the charts; the phone layout in Thai (light) and English (dark): no page errors, `missing` empty; the group card reads its district in English on the English page (“Khan Na Yao · Bangkok”).
+
+## Live byte check (GitHub Pages)
+
+`npm run verify:live` with the manifest rebuilt at `75a16ce` (the merge of #11, 226 files): **193 ok, 0 failed**. A first run had one HTTP 503 on `assets/venue-logos/siam-premium-outlets.svg` that did not repeat.
+
+## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-18)
+
+- citymeter-pages-deploy run 50263571659 (workflow dispatch, `publish=true`): the demo family check passed on the site and live, **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.1 at `75a16ce`, cache tag `20261218-r3`, citymeter-shell 0.7.5.
+- `/opticalshops/` in Thai at desktop width: the group lens opens on ตลาดมหาชัย at z16.1, pitch 56°, with 3,200 outlets in the filter; the page loads `?v=20261218-r3`.
+- English, Fashion Island group (`f.group=OPC-TH-10FF0C5A59`): “Fashion Island · Khan Na Yao · Bangkok · rank 1 of 975”, `missing` empty.
+- A 393 × 740 frame (`?lean=phone`, the browser's theme on Auto, dark): the first finding at the bottom, no horizontal scroll, `missing` empty.
+
+## The research master's group tabs (export, scripted)
+
+ChatGPT replaced 17_OPTICAL_GROUPS and 18_OPTICAL_GROUP_MEMBERS with the tables `scripts/export-groups-sheet.py` wrote from 0.2.1; the export of 16:22 holds **975 and 1,529 rows equal to the CSV files in every cell**, all as text; 06_DATA_DICTIONARY holds the 38 rows of the two tabs once each; 99_CHANGE_LOG gained the two rows of the write-back (0.2.0, then 0.2.1).
+
 # Verification record — release 0.2.0 (2026-12-18)
 
 Dataset: the Optical shops research master exported 18 Dec 2026 15:32 (+07:00) after ChatGPT's round of venue ids and districts (SHA-256 `d352eb37a14f…`, 3,216 rows, 3,194 listed, asOf 2026-10-25); the neighbourhood registry stays at Commercial District `59a62a65`; groups computed 18 Dec 2026 (rule `opc-2026-12-18`). Each level below is reported on its own.

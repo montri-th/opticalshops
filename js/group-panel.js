@@ -48,6 +48,15 @@ export function renderGroupOverview({insight, summary, focusMode = 'auto', areaM
       <h2>${esc(names.join(' · '))}</h2>
       <p class="aha-copy"><strong class="data-number">${num(insight.pos)}</strong> สาขา · <strong class="data-number">${num(insight.brands)}</strong> แบรนด์</p>
       <div class="aha-actions"><button type="button" data-action="clear-focus" class="btn">ดูทุกกลุ่ม</button><button type="button" data-action="open-charts" class="btn quiet">เปรียบเทียบกลุ่ม</button></div></section>`;
+  } else if (insight.place === 'mall') {
+    // ในศูนย์การค้า: the venue with most optical shops (no shop of this view is outside, so no market share).
+    const toggle = !top ? '' : focusMode === 'auto'
+      ? '<button type="button" data-action="clear-focus" class="btn">ดูทุกกลุ่ม</button>'
+      : '<button type="button" data-action="explore-top" class="btn primary">โฟกัสกลุ่มนี้</button>';
+    aha = `<section class="aha${focusMode === 'auto' ? ' is-auto' : ''}" aria-label="ข้อค้นพบ"><p class="eyebrow">ข้อค้นพบแรก</p>
+      <h2><span class="aha-number data-number">${num(insight.mall)}</span><span class="aha-headline">สาขาในศูนย์การค้าและร้านค้าใหญ่</span></h2>
+      <p class="aha-copy"><span>ใน ${num(insight.mallVenues)} สถานที่</span>${top ? `<br>สถานที่ที่มีร้านแว่นมากที่สุด: <button type="button" class="link-button" data-action="select-area" data-id="${esc(top.id)}">${esc(top.name)}</button> <span class="data-number">${num(top.pos)}</span> สาขา` : ''}</p>
+      <div class="aha-actions">${toggle}<button type="button" data-action="open-charts" class="btn quiet">เปรียบเทียบกลุ่ม</button></div></section>`;
   } else if (!insight.outside) {
     aha = `<section class="aha" aria-label="ข้อค้นพบ"><p class="eyebrow">ข้อค้นพบแรก</p><h2>ไม่มีร้านแว่นนอกห้างในตัวกรองนี้</h2>
       <div class="aha-actions"><button type="button" data-action="open-table" class="btn">ดูสาขา</button></div></section>`;
@@ -105,7 +114,7 @@ export function renderGroupOverview({insight, summary, focusMode = 'auto', areaM
     ${metricTile(summary.brands, 'แบรนด์', 'brand')}
     ${metricTile(summary.pos, 'สาขา', 'store')}
     ${metricTile(insight.ranked.length, 'กลุ่ม', 'area')}
-    ${metricTile(gapTotal, 'ตลาดยังไม่มีร้านแว่น', 'venue')}
+    ${insight.place === 'mall' ? metricTile(insight.mallVenues, 'สถานที่', 'venue') : metricTile(gapTotal, 'ตลาดยังไม่มีร้านแว่น', 'venue')}
   </section>`;
   const unplaced = summary.pos - summary.mapped;
   return `${aha}${metrics}${kindList}${rankList}${gapList}${provinceList}<p class="hint panel-foot">Optical Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}${builtOn ? ` · คำนวณกลุ่ม ${esc(thaiDate(builtOn))}` : ''}${unplaced ? ` · ไม่มีพิกัด ${num(unplaced)} สาขา` : ''}</p>`;

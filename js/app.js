@@ -38,7 +38,7 @@ import './lang.js';
 import {SEGMENTS, CHANNELS, COHORTS, DEFAULT_COHORT, PROVINCES, provinceByName, provinceByCode, provinceNameFrom, filterRows, summarize, hasPoint, isClosed} from './model.js';
 import {summarizeAreaInsight, filterAreaRows} from './area-insight.js';
 import {renderInsightChart, setChartUnit} from './charts.js';
-import {GROUP_KINDS, validGroups, prepareGroups, useLens, summarizeGroupInsight, gapsInScope} from './groups.js';
+import {GROUP_KINDS, validGroups, prepareGroups, useLens, summarizeGroupInsight, gapsInScope, PLACES, assignPlaces, groupsForPlace} from './groups.js';
 import {renderGroupOverview, renderGroup, renderGap} from './group-panel.js';
 import {installGapLayer} from './gap-layer.js';
 import {loadMapLibrary} from './vendors.js';
@@ -61,9 +61,10 @@ import {buildBreadcrumb, renderBreadcrumb, breadcrumbText} from './breadcrumb.js
 import {createCodec, createNavigator} from './shell/url.js';
 import {mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
 import {pageTitle} from './shell/title.js';
+import {unpackPoints} from './point-codec.js';
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['search', 'cohort', 'segment', 'province', 'channel', 'venue', 'neighborhood', 'group'];
+const FIELDS = ['search', 'cohort', 'segment', 'province', 'channel', 'venue', 'neighborhood', 'group', 'where'];
 const BANGKOK = {center: [100.548, 13.738], zoom: 12.6};
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
@@ -163,7 +164,15 @@ function applyTheme() {
 }
 
 /* ---------- selection ---------- */
+/** ร้านที่: the group lens shows the groups of the chosen place only (venue groups in malls, the others outside). */
+function applyPlace() {
+  const place = $('where').value;
+  for (const b of document.querySelectorAll('[data-place]')) b.setAttribute('aria-pressed', String(b.dataset.place === place));
+  if (state.lens === 'group' && state.groups) state.neighborhoods = groupsForPlace(state.groups, place);
+}
+
 function update({fit = false} = {}) {
+  applyPlace();
   const f = values(), feature = selectedNeighborhood();
   state.scopeRows = filterRows(state.data.rows, {...f, neighborhoodIds: null});
   state.baseRows = feature ? state.scopeRows.filter(r => assignNeighborhood(r, state.neighborhoods) === feature) : state.scopeRows;
@@ -287,7 +296,7 @@ function renderPanel(summary = summarize(state.rows, state.data.centers)) {
   else if (mode === 'store') html = renderStore(buildStoreDetail(rowById(state.panel.id), {rows: state.scopeRows, geojson: state.neighborhoods, centers: state.data.centers}));
   if (!html && state.lens === 'group') {
     const insight = topInsight(focusMode() === 'explicit' ? state.rows : state.baseRows, {explicit: focusMode() === 'explicit'});
-    const gaps = gapsInScope(state.gaps, {provinceCode: selectedProvinceCode()});
+    const gaps = $('where').value === 'mall' ? [] : gapsInScope(state.gaps, {provinceCode: selectedProvinceCode()});
     html = renderGroupOverview({insight, summary: summarize(state.baseRows, state.data.centers), focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', builtOn: state.groups?.metadata?.builtOn || '', gaps, gapTotal: gaps.length,
       provinces: $('province').value ? [] : (state.provinceModel?.provinces || buildProvinceModelSafe()).filter(p => p.brands > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos)});
     renderMapAha(insight);
@@ -316,6 +325,10 @@ function renderMapAha(insight) {
     const top = insight.areas[0];
     el.innerHTML = mode === 'explicit'
       ? `<div>${crumb}<h2>กำลังสำรวจ ${num(insight.areas.length)} กลุ่ม</h2><p>${num(insight.pos)} สาขา · ${num(insight.brands)} แบรนด์</p></div><button type="button" class="btn" data-action="clear-focus">ดูทุกกลุ่ม</button>`
+      : insight.place === 'mall'
+        ? `<div>${crumb}<h2>ร้านแว่นในศูนย์การค้า ${num(insight.mall)} สาขา ใน ${num(insight.mallVenues)} สถานที่</h2><p>มากสุด: ${esc(top.name)} · ${num(top.pos)} สาขา</p></div>${mode === 'auto'
+          ? '<button type="button" class="btn" data-action="clear-focus">ดูทุกกลุ่ม</button>'
+          : '<button type="button" class="btn primary" data-action="explore-top">โฟกัส</button>'}`
       : `<div>${crumb}<h2>ร้านแว่นนอกห้าง ${num(Math.round(insight.share))}% อยู่ห่างตลาดไม่เกิน 300 ม.</h2><p>กลุ่มใหญ่สุด: ${esc(top.name)} · ${num(top.pos)} สาขา</p></div>${mode === 'auto'
         ? '<button type="button" class="btn" data-action="clear-focus">ดูทุกกลุ่ม</button>'
         : '<button type="button" class="btn primary" data-action="explore-top">โฟกัส</button>'}`;
@@ -491,7 +504,7 @@ function onPanelAction(event) {
 /** The first finding of the lens on screen: กลุ่มร้านแว่น (js/groups.js) or the registry ย่าน (js/area-insight.js). */
 function topInsight(rows, {explicit = false} = {}) {
   if (state.lens !== 'group') return summarizeAreaInsight(rows, state.neighborhoods);
-  const insight = summarizeGroupInsight(rows, state.neighborhoods, {byId: state.groupIndex, likelyVenue: state.likelyVenue});
+  const insight = summarizeGroupInsight(rows, state.neighborhoods, {byId: state.groupIndex, likelyVenue: state.likelyVenue, place: $('where').value});
   if (!explicit) return insight;
   // Areas the reader chose: every one of them, by shops.
   const chosen = insight.ranked.filter(a => state.focusAreaIds.includes(a.id));
@@ -648,8 +661,8 @@ function renderTable() {
       <td>${esc(r.venue || CHANNELS[r.channel] || '')}<small>${esc(provinceByName(r.province)?.th || r.province || 'ไม่ระบุจังหวัด')}</small></td>
       <td>${area ? esc(area.properties.name) : `<span class="hint">${hasPoint(r) ? (state.lens === 'group' ? 'ไม่อยู่ในกลุ่ม' : 'นอกย่าน') : 'ไม่มีพิกัด'}</span>`}</td>
       <td>${statusPill(describeStatus(r))}</td>
-      <td><small class="data-number">${hasPoint(r) ? r.latitude.toFixed(5) + ', ' + r.longitude.toFixed(5) : 'ไม่มีพิกัด'}</small></td>
-      <td class="links">${link(r.source, 'รายการ')}${link(r.statusSource, 'สถานะ')}${link(r.coordinateSource, 'พิกัด')}</td></tr>`;
+      <td><small>${esc(PLACES[r.place] || '')}${hasPoint(r) ? '' : ' · ไม่มีหมุด'}</small></td>
+      <td class="links">${link(r.source, 'รายการ')}${link(r.statusSource, 'สถานะ')}</td></tr>`;
   }).join('') || '<tr><td colspan="6">ไม่พบสาขาตามตัวกรอง</td></tr>';
   $('page-label').textContent = state.rows.length ? `${num(start + 1)}–${num(Math.min(start + pageSize, state.rows.length))} / ${num(state.rows.length)}` : '0 สาขา';
   $('prev-page').disabled = state.page === 0;
@@ -743,7 +756,7 @@ function updateSpatialLayers() {
   const selectedId = areaKey(feature);
   if (state.installedLens !== state.lens) installAreaLayers();
   if (state.labelsLens !== state.lens) installLabels();
-  state.gapLayer?.update({gaps: state.lens === 'group' ? gapsInScope(state.gaps, {provinceCode: code}) : [], selectedId: state.panel.mode === 'gap' ? state.panel.id : ''});
+  state.gapLayer?.update({gaps: state.lens === 'group' && $('where').value !== 'mall' ? gapsInScope(state.gaps, {provinceCode: code}) : [], selectedId: state.panel.mode === 'gap' ? state.panel.id : ''});
   const model = state.areaLayers?.update({rows: state.scopeRows, selectedId, visible: state.showNeighborhoods, focusIds: state.focusIds});
   state.labels?.update(model ? model.areas : [], {selectedId, visible: state.showNeighborhoods, LngLatBounds: maplibregl.LngLatBounds});
   const focusFeatures = feature ? [feature] : state.focusIds.map(areaById).filter(Boolean);
@@ -1129,6 +1142,12 @@ function wireEvents() {
   $('toggle-eye').onclick = toggleTwoPoint;
   $('toggle-neighborhoods').onclick = () => { state.showNeighborhoods = !state.showNeighborhoods; $('toggle-neighborhoods').setAttribute('aria-pressed', String(state.showNeighborhoods)); updateSpatialLayers(); };
   for (const b of document.querySelectorAll('[data-lens]')) b.addEventListener('click', () => setLens(b.dataset.lens));
+  // ร้านที่: the buttons write the hidden field the filters read (and the address keeps as f.place).
+  for (const b of document.querySelectorAll('[data-place]')) b.addEventListener('click', () => {
+    if ($('where').value === b.dataset.place) return;
+    $('where').value = b.dataset.place;
+    $('where').dispatchEvent(new Event('change'));
+  });
   $('mobile-panel').onclick = () => { $('panel').classList.contains('is-open') ? closeMobilePanel() : openMobilePanel(); };
   $('close-mobile-panel').onclick = closeMobilePanel;
   document.querySelector('.skip').onclick = () => { openMobilePanel(); $('dataset-title').focus(); };
@@ -1171,7 +1190,7 @@ async function init() {
     const resources = ['data/optical.json', 'data/neighborhoods.geojson', 'data/venue-buildings.geojson', 'data/brand-logos.json', 'data/provinces.geojson', 'data/venue-logos.json', 'data/groups.geojson', 'data/market-gaps.json'];
     const results = await Promise.allSettled(resources.map(fetchJSON));
     if (results[0].status === 'rejected') throw results[0].reason;
-    state.data = results[0].value;
+    state.data = unpackPoints(results[0].value);
     for (const [index, kind] of [[1, 'neighborhood'], [2, 'building'], [4, 'province']]) {
       if (results[index].status === 'fulfilled' && !validOptionalFeatureCollection(results[index].value, kind)) {
         const error = new Error('Invalid optional polygon FeatureCollection');
@@ -1196,6 +1215,7 @@ async function init() {
     state.gapMeta = gapFile?.meta || null;
     const prepared = prepareGroups(state.data.rows, state.groups);
     state.groupIndex = prepared.byId; state.likelyVenue = prepared.likelyVenue;
+    assignPlaces(state.data.rows, state.groupIndex, state.likelyVenue, state.data.centers);
     state.buildingData = results[2].status === 'fulfilled' ? results[2].value : {type: 'FeatureCollection', features: []};
     state.provinces = results[4].status === 'fulfilled' ? results[4].value : {type: 'FeatureCollection', features: []};
     const coverage = configureBrandLogos(results[3].status === 'fulfilled' ? results[3].value : {brands: []}, state.data.rows);
@@ -1215,6 +1235,7 @@ async function init() {
     for (const f of [...state.neighborhoods.features].sort((a, b) => String(a.properties.name).localeCompare(String(b.properties.name), 'th'))) { const o = document.createElement('option'); o.value = areaKey(f); o.textContent = f.properties.name; $('neighborhood').append(o); }
     for (const f of [...(state.groups?.features || [])].sort((a, b) => String(a.properties.name).localeCompare(String(b.properties.name), 'th'))) { const o = document.createElement('option'); o.value = areaKey(f); o.textContent = `${f.properties.name} · ${GROUP_KINDS[f.properties.kind].short}`; $('group').append(o); }
     document.querySelector('.lens-switch').hidden = !state.groups;
+    $('place-switch').hidden = !state.groups;
     $('category-items').innerHTML = Object.entries(SEGMENTS).map(([, name], i) => `<span><i class="category-swatch category-${i + 1}" aria-hidden="true"></i>${esc(name)}</span>`).join('');
 
     restoreFromURL();

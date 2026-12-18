@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {filterRows, summarize, pointFeatures, toCSV, hasPoint, safeURL, COHORTS, DEFAULT_COHORT, SEGMENTS, CHANNELS, PROVINCES, provinceByName} from '../js/model.js';
+import {unpackPoints} from '../js/point-codec.js';
 
 const rows = [
   {id: 'a', brand: 'A', name: 'A Fashion Island', venue: 'One', mallId: 'm1', segment: 'optical_network', cohort: 'listed', province: 'Bangkok', district: 'คันนายาว', latitude: 13.74, longitude: 100.53},
@@ -18,10 +19,10 @@ test('the default reading is the rows the sources list; review rows stay in "all
   assert.deepEqual(filterRows(rows, {cohort: 'review'}).map(r => r.id), ['d']);
 });
 
-test('the built data keeps every research-master row: 3,216 = 3,200 listed + 16 in review', () => {
-  const data = JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url)));
-  assert.equal(data.rows.length, 3216);
-  assert.equal(filterRows(data.rows).length, 3200);
+test('the built data keeps every research-master row: 3,577 = 3,561 listed + 16 in review', () => {
+  const data = unpackPoints(JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url))));
+  assert.equal(data.rows.length, 3577);
+  assert.equal(filterRows(data.rows).length, 3561);
   assert.equal(filterRows(data.rows, {cohort: 'review'}).length, 16);
   assert.equal(new Set(data.rows.map(r => r.id)).size, data.rows.length, 'one row per outlet id');
   for (const r of data.rows) {

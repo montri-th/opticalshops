@@ -211,7 +211,6 @@ export function renderStore(d) {
   const r = d.row;
   const logo = getBrandLogo(r.brand);
   const others = d.presence.stores.filter(s => s.id !== r.id);
-  const coords = hasPoint(r) ? `${r.latitude.toFixed(6)}, ${r.longitude.toFixed(6)}` : 'ยังไม่มีพิกัด';
   const where = [r.district ? `อ.${r.district.replace(/^อ(?:ำเภอ|\.)\s*/, '')}` : '', provinceTh(r.province)].filter(Boolean).join(' · ');
   return `<section class="detail-head store">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
@@ -225,10 +224,10 @@ export function renderStore(d) {
         <dt>พื้นที่</dt><dd>${esc(where) || 'แหล่งไม่ระบุจังหวัด'}</dd>
         <dt>${AREA.label}</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : hasPoint(r) ? AREA.outside : 'ยังไม่มีพิกัด'}</dd>
         <dt>แหล่ง</dt><dd>${esc(d.evidence || '—')}${d.review ? `<br><span class="hint">${esc(d.review)}</span>` : ''}</dd>
-        <dt>พิกัด</dt><dd><span class="data-number">${esc(coords)}</span><br><span class="hint" title="${esc(d.geometry.note)}">${esc(d.geometry.label)}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
+        <dt>หมุด</dt><dd>${esc(d.geometry.label)}<br><span class="hint">${esc(d.geometry.note)}${d.coLocated ? ` · ร่วมจุดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
         <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>
       </dl>
-      <p class="links">${link(r.source, 'หลักฐาน')} ${link(r.statusSource, 'สถานะ')} ${link(r.coordinateSource, 'พิกัด')} ${logo ? link(logo.sourceURL, 'โลโก้') : ''}</p>
+      <p class="links">${link(r.source, 'หลักฐาน')} ${link(r.statusSource, 'สถานะ')} ${logo ? link(logo.sourceURL, 'โลโก้') : ''}</p>
     </section>
     <section class="panel-section"><div class="section-heading">${heading('store', `สาขาอื่นของ ${r.brand}`)}<span class="hint">${num(Math.max(0, d.presence.pos - 1))} สาขา · ${num(d.presence.venues)} สถานที่</span></div>
       ${d.presence.areas.length ? `<p class="subtle">${d.presence.areas.map(a => esc(a)).join(' · ')}</p>` : ''}

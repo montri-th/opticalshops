@@ -35,6 +35,7 @@ export function describeGeometry(row = {}) {
     return {level: 'official', label: 'จุดร้านจากแหล่งทางการของร้าน', note: /unverified_precision/.test(role) ? 'ความละเอียดของจุดยังไม่ยืนยัน' : 'ตำแหน่งตามที่ร้านเผยแพร่ ยังไม่ได้ลงพื้นที่'};
   }
   if (/manufacturer/.test(role)) return {level: 'official', label: 'จุดร้านตามรายชื่อผู้ผลิต', note: 'ตำแหน่งตามที่ผู้ผลิตเผยแพร่ ยังไม่ได้ลงพื้นที่'};
+  if (/openstreetmap/.test(role)) return {level: 'provider', label: 'จุดร้านจาก OpenStreetMap', note: 'จุดที่ผู้ร่วมแก้ไข OpenStreetMap ปักไว้ (ODbL) ยังไม่ได้ลงพื้นที่'};
   if (/google|provider|source_map/.test(role)) return {level: 'provider', label: 'จุดร้านจากแผนที่ออนไลน์ที่แหล่งอ้างถึง', note: 'ชื่อและที่อยู่ตรงกับรายการ ยังไม่ได้ลงพื้นที่'};
   return {level: 'provider', label: 'จุดร้านตามแหล่งข้อมูล', note: 'ยังไม่ได้ลงพื้นที่'};
 }

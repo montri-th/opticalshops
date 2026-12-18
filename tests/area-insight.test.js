@@ -4,25 +4,26 @@ import {readFileSync} from 'node:fs';
 import {filterRows, pointFeatures} from '../js/model.js';
 import {assignNeighborhood} from '../js/neighborhoods.js';
 import {filterAreaRows, summarizeAreaInsight} from '../js/area-insight.js';
+import {unpackPoints} from '../js/point-codec.js';
 
-const data = JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url)));
+const data = unpackPoints(JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url))));
 const geo = JSON.parse(readFileSync(new URL('../data/neighborhoods.geojson', import.meta.url)));
 const current = filterRows(data.rows);
 // วงแหวนรามอินทรา, ราชประสงค์–ชิดลม, สยาม (central neighbourhood registry codes).
 const topIds = ['CMN-TH-636BC89A7A', 'CMN-TH-X19C4E42927', 'CMN-TH-0001'];
 
-test('default top neighbourhoods hold 35 of 486 brands in 65 of 3,200 listed outlets', () => {
+test('default top neighbourhoods hold 35 of 834 brands in 65 of 3,561 listed outlets', () => {
   const insight = summarizeAreaInsight(current, geo);
   assert.deepEqual(insight.areaIds, topIds);
   assert.deepEqual(insight.areas.map(area => [area.name, area.brands, area.pos]), [
     ['วงแหวนรามอินทรา', 20, 20], ['ราชประสงค์–ชิดลม', 17, 25], ['สยาม', 16, 20],
   ]);
   assert.equal(insight.brands, 35);
-  assert.equal(insight.totalBrands, 486);
-  assert.equal(insight.share, 35 / 486 * 100);
+  assert.equal(insight.totalBrands, 834);
+  assert.equal(insight.share, 35 / 834 * 100);
   assert.equal(insight.pos, 65);
-  assert.equal(insight.totalPos, 3200);
-  assert.equal(insight.assignedPos, 809);
+  assert.equal(insight.totalPos, 3561);
+  assert.equal(insight.assignedPos, 849);
 });
 
 test('the precomputed neighbourhood of every placed outlet equals point-in-polygon on the published outlines', () => {
@@ -34,7 +35,7 @@ test('the precomputed neighbourhood of every placed outlet equals point-in-polyg
     assert.equal(row.areaId, byPoint ? byPoint.properties.id : '', row.id);
     assert.equal(assignNeighborhood(row, geo), byPoint, `${row.id}: the fast path returns the same feature`);
   }
-  assert.equal(placed, 2747);
+  assert.equal(placed, 2820);
 });
 
 test('area selection preserves row identity, order and geographic evidence', () => {
