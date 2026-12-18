@@ -27,11 +27,19 @@ if (LANG === 'en') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', note, {once: true}); else note();
 }
 
+/** A roadside group is named “ริมถนน <district>” after its official district (0.2.0); its English is that district's English
+ * from the same register. Registered as a name (0.2.3) so every label, chart row and screen-reader name that names the group
+ * reads it, not only a text node that holds the name alone. A district with no English gives no pair: the name stays Thai. */
+export const roadsideNamePairs = (places = []) => places
+  .filter(x => x?.kind === 'roadside' && /^ริมถนน \S/.test(x.name || '') && x.districtEn && !THAI.test(x.districtEn))
+  .map(x => [x.name, `On the road, ${x.districtEn}`]);
+
 /** Register the names the data carries (English page only): provinces and venues with an English name; the rest stay Thai. */
 export function registerDataNames(data, provinces, neighborhoods, places = []) {
   if (LANG !== 'en' || !data) return;
   // กลุ่มร้านแว่น and markets without an optical shop are named after a venue: its English when the registry has one.
   registerNames(places.filter(x => x?.name && x.nameEn && !THAI.test(x.nameEn) && x.nameEn !== x.name).map(x => [x.name, x.nameEn]));
+  registerNames(roadsideNamePairs(places));
   // Their district is the official one by code (0.2.1), with its English from the same register.
   registerNames(places.filter(x => x?.district && x.districtEn && THAI.test(x.district)).map(x => [x.district, x.districtEn]));
   registerNames((provinces?.features || []).map(f => [f.properties?.name, f.properties?.nameEn]).filter(([th, en]) => th && en));

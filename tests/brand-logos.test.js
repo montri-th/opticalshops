@@ -12,12 +12,12 @@ const fixture = (id, name, extra = {}) => ({id, name, spriteId: `logo-${id}`, so
   sourceSHA256: 'a'.repeat(64), mime: 'image/svg+xml', width: 320, height: 160, ...extra});
 beforeEach(() => configureBrandLogos(catalog, rows));
 
-test('57 approved logos cover 2,705 of 3,561 listed outlets; independent shops show their names', () => {
+test('57 approved logos cover 2,705 of 3,601 listed outlets; independent shops show their names', () => {
   const before = JSON.stringify(rows);
   const coverage = configureBrandLogos(catalog, rows);
-  assert.equal(coverage.totalRows, 3561);
+  assert.equal(coverage.totalRows, 3601);
   assert.equal(coverage.matchedRows, 2705);
-  assert.equal(coverage.totalBrands, 834);
+  assert.equal(coverage.totalBrands, 871);
   assert.equal(coverage.catalogBrands, 57);
   assert.equal(coverage.matchedIdentities, 57);
   assert.deepEqual(coverage.invalidCatalog, [], 'every catalog record passes the registry rules');

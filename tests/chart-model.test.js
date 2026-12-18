@@ -14,12 +14,12 @@ const idOf = r => assignNeighborhood(r, geo)?.properties.id;
 
 test('ranking uses distinct brands and conserves the selected outlet scope', () => {
   const m = buildNeighborhoodChartModel(rows, geo, segments);
-  assert.equal(m.totalPos, 3561);
-  assert.equal(m.totalBrands, 834);
+  assert.equal(m.totalPos, 3601);
+  assert.equal(m.totalBrands, 871);
   assert.equal(m.areaCount, 352);
   assert.deepEqual(m.areas.slice(0, 3).map(a => [a.id, a.brands, a.pos]), [[RAMINTRA, 20, 20], ['CMN-TH-X19C4E42927', 17, 25], ['CMN-TH-0001', 16, 20]]);
   assert.equal(m.assignedPos, 849);
-  assert.equal(m.outsidePos, 2712, 'outlets outside every registry neighbourhood and outlets without a point');
+  assert.equal(m.outsidePos, 2752, 'outlets outside every registry neighbourhood and outlets without a point');
   assert.equal(m.assignedPos + m.outsidePos, m.totalPos);
   for (const a of m.areas) assert.equal(a.exclusiveBrands + a.sharedBrands, a.brands);
 });

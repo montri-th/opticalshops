@@ -1,3 +1,40 @@
+# Verification record — release 0.2.3 (2026-12-18)
+
+Dataset: the Optical shops research master exported 18 Dec 2026 17:10 (+07:00) after round 4 (SHA-256 `67e9ecdb…a15438e`, 3,617 rows, 3,601 listed, 871 brands, asOf 2026-10-25); groups rebuilt (rule `opc-2026-12-18`, unchanged): the same 989 groups, likely inside a mall 518, no point 696 of the outlets outside groups.
+
+## The research master rounds behind the data (exports, scripted)
+
+- ChatGPT's review of the 235 candidates (tab 16, export 17:00 against 16:27): the three new columns exactly as the brief named them, all 235 decided (same as a register row 24 · new independent shop 44 · new branch of a register brand 1 · not a shopfront 1 · not optical 1 · unclear 164), outlet ids of `same_as_outlet` all in 02_STORES, notes without URL, phone or e-mail, `evidence_urls` only appended (4 rows), no other cell of the tab and no other tab changed.
+- Claude's own check of the 45 new-shop decisions against today's 02_STORES (with the 361 rows of round 3): one is a round-3 row with the same name and address (ศูนย์แว่นตาเรือนทอง, → `same_as_outlet`), one differs by a letter from a register shop in the same subdistrict (Max optical / Mac Optical, → `unclear`); 43 rows became 40 shops (three pairs are one shop from two lists) under round 3's rules.
+- Round 4 (export 17:10 against 17:00): 02_STORES 3,577 → 3,617, the first 3,577 rows unchanged and in order, the 40 new rows equal the file in every cell (one district filled officially: ประเวศ, as the brief allowed), dates as text; 01_BRANDS 844 → 881, the 37 new rows equal the file; tab 16 exactly the 5 listed cells; 99_CHANGE_LOG kept its rows and gained the round's 3, its notes naming the district filled.
+- The group tabs for 0.2.2 (export 17:08): 989 and 1,576 rows equal the 0.2.2 CSV files in every cell, all text; the dictionary rows 38 of 38; the change-log row YCL-20261218-OPT-GROUPS-003 was written one column to the left from `before` on and ChatGPT realigned it (export 17:10).
+
+## Automated (unit)
+
+`npm test` — **181/181 passed** (Node 22): the two new tests in `tests/lang-en.test.js` fail on 0.2.2's `js/lang.js` and `js/lang-en.js`.
+
+## Rendered harness (local, Playwright + Chromium in the container)
+
+- An English sweep of 16 views (group and ย่าน lenses with ทั้งหมด · ในศูนย์การค้า · นอกศูนย์การค้า, a venue, two market and all four roadside groups, store cards, the table, the comparison chart) reading every visible text node, `aria-label`, `title` and `alt`: Thai is left only in names the data has no English for (neighbourhoods); no roadside label, no coordinate pair, `missing` empty, no page error. The same sweep on 0.2.2 found the roadside labels.
+- ร้านที่ in Thai and English: ทั้งหมด 989 groups, ในศูนย์การค้า 332 groups with 1,203 outlets in 332 venues (most: Fashion Island 17), นอกศูนย์การค้า 657 groups; a store card and the table without coordinates.
+- The phone layout (393 × 740) in Thai light and English dark: the first finding at the bottom, `missing` empty.
+
+# Verification record — release 0.2.2 (2026-12-18)
+
+Dataset: the research master exported 18 Dec 2026 16:27 (+07:00) after round 3 (SHA-256 `9387ddae…1c6a41`, 3,577 rows, 3,561 listed, 834 brands).
+
+## Live byte check (GitHub Pages)
+
+GitHub Pages deployed the merge of #12 (`387703d`) successfully; `npm run verify:live` with the manifest rebuilt at `387703d` (229 files): **194 ok, 0 failed**.
+
+## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-18 ~17:00)
+
+- citymeter-pages-deploy run 50269982792 (workflow dispatch, `publish=true`): the demo family check passed on the site and live, **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.2 at `387703d`, cache tag `20261218-r4`, citymeter-shell 0.7.5.
+- The live `data/optical.json` (2.9 MB): no `latitude`/`longitude`/`lat`/`lon` field, no coordinate pair, no `coordinateSource`; `points` is a string of 3,937 points (3,577 rows, then 360 venues, `opc-points/1`). The page text has no coordinate pair and no decimal of five places or more.
+- Thai, group lens: ทั้งหมด 834 brands, 3,561 outlets, 989 groups, 173 markets without an optical shop, the first finding 51% (865 of 1,702); ในศูนย์การค้า 1,202 outlets in 332 venues (most: แฟชั่นไอส์แลนด์ 17), 88 brands; นอกศูนย์การค้า 2,359 outlets, 657 groups; 1,202 + 2,359 = 3,561. The address writes `f.where=mall`, never `venue:mall`.
+- A store card (Lenskart, Fashion Island): หมุด “จุดร้านจากแหล่งทางการของร้าน ความละเอียดของจุดยังไม่ยืนยัน”, no พิกัด row; the table's column ร้านที่ reads ในศูนย์การค้า.
+- English: the switch reads All · In malls · Outside malls, the store card is in English, `missing` empty; the outside-malls list showed “On the road, · กรุงเทพมหานคร” and “On the road, · อุบลราชธานี” for two roadside groups (fixed in 0.2.3, above).
+
 # Verification record — release 0.2.1 (2026-12-18)
 
 Dataset: the Optical shops research master exported 18 Dec 2026 15:57 (+07:00) after ChatGPT's quality round (SHA-256 `db8118aa…ef7be3`, 3,216 rows, 3,200 listed, asOf 2026-10-25); groups rebuilt with the official district of every group (rule `opc-2026-12-18`, unchanged).
