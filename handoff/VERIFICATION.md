@@ -1,3 +1,21 @@
+# Verification record — release 0.2.5 (2026-12-19)
+
+Dataset: the research master after Codex's MAPS round (change log YCL-20261219-OPT-MAPS-01 to 23; export 14:35 +07:00, SHA-256 `7fa7de0b…aac27c1`, 4,356 rows; the export of 14:05 had the same 02_STORES cell for cell, so the round had settled). 4,258 listed, 98 review (same site 97 · historical 1), 1,580 brands, 95 physical sites (192 rows); groups rebuilt with rule `opc-2026-12-18` and the private side file: 1,183 groups (venue 332 · market 828 · roadside 23), 2,125 counted members, 145 markets without an optical shop. The 1,284 points GEOCODE_LOG marks “ทวนสิทธิ์ก่อนเผยแพร่” are shown (owner, 19 Dec 2026: “แสดงจุดตามปกติ”); the point marked “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ” and the approximate frontage stay withheld.
+
+## The rows the request of 12:27 names (script on the release files)
+
+All as in 0.2.4: 2523 counted, 3079 `same_site` (now both in the roadside group ริมถนน เมืองระยอง, 3 shops); 2531 counted, 3076 `same_site` (Cha-am market group, 2 shops); 2632 and 2741 counted with `identity`; 3550, 3140 and 3548 in ตลาดสดทุ่งเจริญ (6 shops), 3548 withheld; 3619 withheld (rights) and Top Charoen Yala two members of ตลาดเช้ารถไฟยะลา (3 shops).
+
+## Automated (unit)
+
+`npm test` — **184/184 passed** (Node 22); fixtures take this release's counts.
+
+## Rendered harness (local, Playwright + Chromium in the container)
+
+- ร้านที่ in Thai: ทั้งหมด 1,183 groups, first finding 48% (1,356 of 2,829); ในศูนย์การค้า 332 groups; นอกศูนย์การค้า 851 groups; no coordinate on screen; no page error; the decoded file holds 4,253 points for 4,356 rows and 360 venues.
+- English sweep of 36 views (every roadside group, the venue and market groups, a store, the ย่าน lens, the table, the comparison): `missing` empty in every view, no coordinate on screen.
+- Phone 393 × 740, English dark: the first finding at the bottom, `missing` empty.
+
 # Verification record — release 0.2.4 (2026-12-19)
 
 Dataset: the Optical shops research master as Codex corrected and checked it on 19 Dec 2026 (change log YCL-20261219-OPT-QA-01 to 18; export 12:25 +07:00, SHA-256 `e6db689a…b73a69c`, 3,618 rows with the Yala shop on sheet row 3619, asOf 2026-10-25). Count rule of the master's 00_README (2026-12-19) and of the request of 12:27: one count per physical site, a dedup status alone never removes a row. 3,590 listed, 28 review (same site 26 · no province 1 · historical 1), 856 brands; groups rebuilt with rule `opc-2026-12-18` and the private side file of withheld points: 990 groups (venue 332 · market 655 · roadside 3), 1,576 counted members, 171 markets without an optical shop.

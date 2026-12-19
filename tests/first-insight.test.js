@@ -9,17 +9,17 @@ const current = filterRows(data.rows);
 // แฟชั่นไอส์แลนด์, เซ็นทรัลเวิลด์, เซ็นทรัล พระราม2 (CityMETER retail venue registry ids).
 const topIds = ['SC-000337', 'SC-001245', 'SC-000887'];
 
-test('the venues holding most brands: 30 of 856 brands in 42 of 3,590 listed outlets', () => {
+test('the venues holding most brands: 30 of 1,580 brands in 42 of 4,258 listed outlets', () => {
   const first = summarizeFirstInsight(current, data.centers);
   assert.deepEqual(first.centerIds, topIds);
   assert.deepEqual(first.centers.map(c => [c.name, c.brands, c.pos]), [
     ['แฟชั่นไอส์แลนด์', 17, 17], ['เซ็นทรัลเวิลด์', 14, 15], ['เซ็นทรัล พระราม2', 10, 10],
   ]);
   assert.equal(first.brands, 30);
-  assert.equal(first.totalBrands, 856);
-  assert.equal(first.share, 30 / 856 * 100);
+  assert.equal(first.totalBrands, 1580);
+  assert.equal(first.share, 30 / 1580 * 100);
   assert.equal(first.pos, 42);
-  assert.equal(first.totalPos, 3590);
+  assert.equal(first.totalPos, 4258);
 });
 
 test('the venue set selects the same rows, brands and mapped feature identities', () => {
@@ -72,7 +72,7 @@ test('outlets outside every venue keep their denominators; empty inputs give zer
   assert.deepEqual(first.centerIds, []);
   assert.equal(first.brands, 0);
   assert.equal(first.totalPos, street.length);
-  assert.equal(summarizeFirstInsight(current, []).totalPos, 3590);
+  assert.equal(summarizeFirstInsight(current, []).totalPos, 4258);
   const empty = {centers: [], centerIds: [], brands: 0, totalBrands: 0, share: 0, pos: 0, totalPos: 0};
   assert.deepEqual(summarizeFirstInsight([], data.centers), empty);
   assert.deepEqual(summarizeFirstInsight(), empty);
