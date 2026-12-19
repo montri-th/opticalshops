@@ -43,3 +43,14 @@ test('the list subtitle, the map label and the chart rows that name a roadside g
   for (const [thai, english] of cases) assert.equal(translate(thai), english, thai);
   assert.equal(translate('ริมถนน ตำบลที่ไม่มี'), null, 'an unknown district leaves the whole name Thai, so the page reports it as missing');
 });
+
+test('the words of the 0.2.4 count rule and withheld points read English', async () => {
+  const {describeStatus, describeGeometry} = await import('../js/profile-model.js');
+  const texts = [
+    describeStatus({status: 'source_listed_not_field_verified', cohort: 'listed', evidence: 'official_source_listed', identity: 'candidate_identity_review'}).detail,
+    describeStatus({cohort: 'review', review: 'same_site'}).detail,
+    describeStatus({cohort: 'review', review: 'historical'}).detail,
+    ...['approximate', 'rights'].flatMap(w => { const g = describeGeometry({pointWithheld: w, placed: w === 'approximate' ? 'approx' : 'own'}); return [g.label, g.note]; }),
+  ];
+  for (const text of texts) assert.ok(!THAI.test(translate(text)), `${text} → ${translate(text)}`);
+});

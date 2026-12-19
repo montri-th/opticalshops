@@ -29,8 +29,12 @@ test('the published file carries no latitude, longitude or point source link', (
 test('the decoded points are the placed rows and venues, all inside Thailand', () => {
   const data = unpackPoints(JSON.parse(text));
   const listed = data.rows.filter(r => r.cohort === 'listed');
-  assert.equal(listed.filter(r => r.latitude != null).length, data.meta.listedPlaced);
-  for (const r of data.rows) assert.equal(r.latitude != null, Boolean(r.placed), `${r.id}: a point exactly when the row is placed`);
+  const withheldListed = listed.filter(r => r.pointWithheld).length;
+  assert.equal(listed.filter(r => r.latitude != null).length, data.meta.listedPlaced - withheldListed);
+  for (const r of data.rows) assert.equal(r.latitude != null, Boolean(r.placed) && !r.pointWithheld, `${r.id}: a point exactly when the row is placed and not withheld`);
+  // Display apart from counting (master 2026-12-19): a withheld point is counted (placed, neighbourhood, group) but never published.
+  assert.deepEqual(Object.keys(data.meta.withheldPoints).sort(), ['approximate', 'rights']);
+  for (const r of data.rows.filter(x => x.pointWithheld)) assert.equal(r.longitude, null, `${r.id} withheld`);
   for (const x of [...data.rows, ...data.centers]) {
     if (x.latitude == null) continue;
     assert.ok(x.latitude > 5 && x.latitude < 21 && x.longitude > 97 && x.longitude < 106, `${x.id} outside Thailand`);

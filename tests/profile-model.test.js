@@ -20,8 +20,8 @@ test('overview insights follow the chart model and name the area with the most b
   const o = buildOverviewInsights(rows, geojson, segments);
   const m = buildNeighborhoodChartModel(rows, geojson, segments);
   assert.equal(o.areaCount, m.areaCount);
-  assert.equal(o.totalBrands, 871);
-  assert.equal(o.ranking[0].id, RAMINTRA);
+  assert.equal(o.totalBrands, 856);
+  assert.equal(o.ranking[0].id, 'CMN-TH-X19C4E42927', 'ราชประสงค์–ชิดลม ties วงแหวนรามอินทรา on 20 brands and holds more outlets');
   assert.equal(o.mostExclusive.exclusiveBrands, Math.max(...m.areas.map(a => a.exclusiveBrands)));
 });
 
@@ -32,7 +32,7 @@ test('neighbourhood profile: counts match the chart, brands split into exclusive
   assert.equal(p.pos, area.pos);
   assert.equal(p.exclusive.length + p.shared.length, p.brands);
   assert.equal(p.exclusive.length, 5);
-  assert.equal(p.rank, 1);
+  assert.equal(p.rank, 2);
   assert.deepEqual(p.venues.map(v => [v.name, v.pos]), [['แฟชั่นไอส์แลนด์', 17], ['เดอะ พรอมานาด', 1]]);
   assert.equal(p.outsideVenues, 2, 'two outlets stand outside any venue');
   assert.equal(p.venues.reduce((n, v) => n + v.pos, 0) + p.outsideVenues, p.pos);
@@ -57,11 +57,17 @@ test('exclusive/shared is read against the whole selection, so a one-area select
 
 test('store detail states the point source without upgrading it, and the review state of the row', () => {
   const host = rows.find(r => r.placed === 'host');
-  const venue = rows.find(r => r.placed === 'venue');
   const own = rows.find(r => r.placed === 'own' && r.geometryRole === 'official_retailer_locator_point');
   const none = rows.find(r => !r.placed);
+  // Display apart from counting (master 2026-12-19): a withheld point is not published and is never read as an entrance.
+  const approx = rows.find(r => r.pointWithheld === 'approximate');
+  const withheld = rows.find(r => r.pointWithheld === 'rights');
   assert.equal(describeGeometry(host).level, 'host');
-  assert.equal(describeGeometry(venue).level, 'venue');
+  assert.equal(describeGeometry({placed: 'venue', latitude: 13.75, longitude: 100.5}).level, 'venue');
+  assert.equal(approx.latitude, null, 'an approximate frontage point is not published');
+  assert.equal(describeGeometry(approx).level, 'approx');
+  assert.equal(withheld.latitude, null, 'a point not cleared for redistribution is not published');
+  assert.equal(describeGeometry(withheld).level, 'withheld');
   assert.equal(describeGeometry(own).level, 'official');
   assert.equal(describeGeometry(none).level, 'none');
   assert.equal(describeGeometry({}).level, 'none');
@@ -71,6 +77,8 @@ test('store detail states the point source without upgrading it, and the review 
   assert.equal(describeStatus({status: 'source_listed_not_field_verified', cohort: 'listed'}).label, 'พบในแหล่งข้อมูล');
   assert.equal(describeStatus({status: 'source_listed_not_field_verified', cohort: 'review', review: 'no_province'}).tone, 'pending');
   assert.equal(describeStatus({status: 'permanently closed'}).tone, 'closed');
+  assert.match(describeStatus({cohort: 'review', review: 'same_site'}).detail, /นับครั้งเดียว/);
+  assert.match(describeStatus({status: 'source_listed_not_field_verified', cohort: 'listed', identity: 'candidate_identity_review'}).detail, /นับเป็นหนึ่งสาขาไปก่อน/);
 });
 
 test('venue profile and brand presence count distinct brands apart from outlets; an outlet with no venue is not a venue', () => {

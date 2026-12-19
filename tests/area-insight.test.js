@@ -9,33 +9,38 @@ import {unpackPoints} from '../js/point-codec.js';
 const data = unpackPoints(JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url))));
 const geo = JSON.parse(readFileSync(new URL('../data/neighborhoods.geojson', import.meta.url)));
 const current = filterRows(data.rows);
-// วงแหวนรามอินทรา, ราชประสงค์–ชิดลม, สยาม (central neighbourhood registry codes).
-const topIds = ['CMN-TH-636BC89A7A', 'CMN-TH-X19C4E42927', 'CMN-TH-0001'];
+// ราชประสงค์–ชิดลม, วงแหวนรามอินทรา, สยาม (central neighbourhood registry codes).
+const topIds = ['CMN-TH-X19C4E42927', 'CMN-TH-636BC89A7A', 'CMN-TH-0001'];
 
-test('default top neighbourhoods hold 35 of 871 brands in 65 of 3,601 listed outlets', () => {
+test('default top neighbourhoods hold 40 of 856 brands in 70 of 3,590 listed outlets', () => {
   const insight = summarizeAreaInsight(current, geo);
   assert.deepEqual(insight.areaIds, topIds);
   assert.deepEqual(insight.areas.map(area => [area.name, area.brands, area.pos]), [
-    ['วงแหวนรามอินทรา', 20, 20], ['ราชประสงค์–ชิดลม', 17, 25], ['สยาม', 16, 20],
+    ['ราชประสงค์–ชิดลม', 20, 28], ['วงแหวนรามอินทรา', 20, 20], ['สยาม', 18, 22],
   ]);
-  assert.equal(insight.brands, 35);
-  assert.equal(insight.totalBrands, 871);
-  assert.equal(insight.share, 35 / 871 * 100);
-  assert.equal(insight.pos, 65);
-  assert.equal(insight.totalPos, 3601);
-  assert.equal(insight.assignedPos, 849);
+  assert.equal(insight.brands, 40);
+  assert.equal(insight.totalBrands, 856);
+  assert.equal(insight.share, 40 / 856 * 100);
+  assert.equal(insight.pos, 70);
+  assert.equal(insight.totalPos, 3590);
+  assert.equal(insight.assignedPos, 904);
 });
 
 test('the precomputed neighbourhood of every placed outlet equals point-in-polygon on the published outlines', () => {
   let placed = 0;
   for (const row of data.rows) {
-    if (!Number.isFinite(row.latitude)) { assert.equal(row.areaId, '', `${row.id} has no point and no neighbourhood`); continue; }
+    if (!Number.isFinite(row.latitude)) {
+      // A withheld point (approximate frontage, rights not confirmed) is not published but keeps its stored neighbourhood.
+      if (row.pointWithheld) assert.ok(row.areaId === '' || geo.features.some(f => f.properties.id === row.areaId), `${row.id} withheld point in a published neighbourhood`);
+      else assert.equal(row.areaId, '', `${row.id} has no point and no neighbourhood`);
+      continue;
+    }
     placed++;
     const byPoint = assignNeighborhood({longitude: row.longitude, latitude: row.latitude}, geo);
     assert.equal(row.areaId, byPoint ? byPoint.properties.id : '', row.id);
     assert.equal(assignNeighborhood(row, geo), byPoint, `${row.id}: the fast path returns the same feature`);
   }
-  assert.equal(placed, 2820);
+  assert.equal(placed, 2926);
 });
 
 test('area selection preserves row identity, order and geographic evidence', () => {
@@ -43,8 +48,8 @@ test('area selection preserves row identity, order and geographic evidence', () 
   const selected = filterAreaRows(Object.freeze([...current]), geo, new Set(topIds));
   const expected = current.filter(row => topIds.includes(assignNeighborhood(row, geo)?.properties.id));
   assert.deepEqual(selected, expected);
-  assert.equal(selected.length, 65);
-  assert.equal(new Set(selected.map(row => row.brand)).size, 35);
+  assert.equal(selected.length, 70);
+  assert.equal(new Set(selected.map(row => row.brand)).size, 40);
   assert.deepEqual(pointFeatures(selected).features.map(feature => feature.id), selected.map(row => row.id));
   assert.equal(JSON.stringify({rows: current, geo}), before);
 });

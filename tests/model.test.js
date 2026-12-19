@@ -19,11 +19,11 @@ test('the default reading is the rows the sources list; review rows stay in "all
   assert.deepEqual(filterRows(rows, {cohort: 'review'}).map(r => r.id), ['d']);
 });
 
-test('the built data keeps every research-master row: 3,617 = 3,601 listed + 16 in review', () => {
+test('the built data keeps every research-master row: 3,618 = 3,590 listed + 28 in review', () => {
   const data = unpackPoints(JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url))));
-  assert.equal(data.rows.length, 3617);
-  assert.equal(filterRows(data.rows).length, 3601);
-  assert.equal(filterRows(data.rows, {cohort: 'review'}).length, 16);
+  assert.equal(data.rows.length, 3618);
+  assert.equal(filterRows(data.rows).length, 3590);
+  assert.equal(filterRows(data.rows, {cohort: 'review'}).length, 28);
   assert.equal(new Set(data.rows.map(r => r.id)).size, data.rows.length, 'one row per outlet id');
   for (const r of data.rows) {
     assert.ok(SEGMENTS[r.segment], `${r.id} segment ${r.segment}`);
@@ -70,3 +70,32 @@ test('public links and CSV stay safe', () => {
   assert.ok(toCSV([{brand: '=1+1', name: 'A,"B"'}]).includes('"\'=1+1"'));
   assert.ok(toCSV([{name: 'A,"B"'}]).includes('"A,""B"""'));
 });
+
+test('one count per physical site; a dedup status alone never removes a row (master 2026-12-19)', () => {
+  const data = unpackPoints(JSON.parse(readFileSync(new URL('../data/optical.json', import.meta.url))));
+  const byId = new Map(data.rows.map(r => [r.id, r]));
+  // Rows the request of 2026-12-19 names: two pairs once counted twice (sheet rows 2523/3079, 2531/3076).
+  for (const [primary, second] of [['OPL-aa1367d3c5b2901b', 'OPL-28c9ed369642bd13'], ['OPL-3466f8a050983ee8', 'OPL-4568f52c3b6f5be6']]) {
+    assert.equal(byId.get(primary).cohort, 'listed', primary);
+    assert.deepEqual([byId.get(second).cohort, byId.get(second).review, byId.get(second).siteOf], ['review', 'same_site', primary], second);
+    assert.equal(byId.get(second).site, byId.get(primary).site);
+  }
+  // Rows 2632 and 2741: an identity review with no site id still counts once.
+  for (const id of ['OPL-60c8179fe74a3e88', 'OPL-5f242b32db5eefea']) assert.deepEqual([byId.get(id).cohort, byId.get(id).identity], ['listed', 'source_identity_merge_review'], id);
+  const sites = new Map();
+  for (const r of data.rows) if (r.site) sites.set(r.site, [...(sites.get(r.site) || []), r]);
+  assert.equal(sites.size, data.meta.sites);
+  for (const [site, rs] of sites) assert.equal(rs.filter(r => r.cohort === 'listed').length, 1, `${site}: one counted row`);
+  // Yala (row 3619): two shops 29 m apart under two brands stay two outlets; the new shop's point is not cleared for publication.
+  const yala = byId.get('OPL-1dd6552f198862d9'), topCharoen = byId.get('OPL-5b5440264b909922');
+  assert.equal(yala.cohort, 'listed');
+  assert.equal(topCharoen.cohort, 'listed');
+  assert.notEqual(yala.brandId, topCharoen.brandId);
+  assert.deepEqual([yala.pointWithheld, yala.latitude], ['rights', null]);
+  // Roi Et (row 3548): an approximate frontage counts and is never published as a point.
+  const approx = byId.get('OPL-5de8a9f1cb2858c0');
+  assert.deepEqual([approx.cohort, approx.placed, approx.pointWithheld, approx.latitude], ['listed', 'approx', 'approximate', null]);
+  // Row 787: a historical observation with no current listing is not counted.
+  assert.ok(data.rows.filter(r => r.review === 'historical').every(r => r.status === 'historical_current_status_unresolved'));
+});
+

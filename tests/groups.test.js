@@ -174,3 +174,23 @@ test('ร้านที่: every shop is in a mall or outside, the groups agre
   assert.equal(inMall.mall, mall.length);
   assert.equal(inMall.areas[0]?.kind, 'venue', 'in malls the first finding is a venue');
 });
+
+test('a group counts a physical site once, and a withheld point places its row without drawing (master 2026-12-19)', () => {
+  const groupOf = new Map(groups.features.flatMap(f => f.properties.members.map(id => [id, f.properties])));
+  for (const f of groups.features) {
+    const sites = f.properties.members.map(id => rowsById.get(id)).filter(r => r.cohort === 'listed' && r.site).map(r => r.site);
+    assert.equal(new Set(sites).size, sites.length, `${f.id}: one listed row per physical site`);
+  }
+  // Rows 2531/3076 (one site): both in the Cha-am market group, counted once.
+  const chaam = groupOf.get('OPL-3466f8a050983ee8');
+  assert.equal(groupOf.get('OPL-4568f52c3b6f5be6')?.id, chaam.id);
+  assert.equal(chaam.shops, chaam.members.filter(id => rowsById.get(id).cohort === 'listed').length);
+  const w = groups.metadata.inputs.withheldPoints;
+  assert.match(w.sha256, /^[0-9a-f]{64}$/, 'built with the private side file of withheld points');
+  assert.deepEqual(w.missing, []);
+  assert.equal(w.restored, data.rows.filter(r => r.pointWithheld).length);
+  // Yala (row 3619) and Top Charoen 29 m apart: two members of one market group, two brands.
+  const yala = groupOf.get('OPL-1dd6552f198862d9');
+  assert.equal(groupOf.get('OPL-5b5440264b909922')?.id, yala.id);
+  assert.ok(yala.brands >= 2);
+});

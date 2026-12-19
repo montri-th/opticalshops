@@ -69,10 +69,13 @@ export const DEFAULT_COHORT = 'listed';
 
 /** Why a row is in the review cohort (02_STORES dedup_status, or a missing province). */
 export const REVIEW_REASONS = Object.freeze({
+  same_site: 'สถานที่เดียวกับอีกรายการ นับครั้งเดียวที่รายการหลัก',
   no_province: 'แหล่งไม่ระบุจังหวัด',
-  candidate_identity_review: 'อาจเป็นร้านเดียวกับอีกรายการ รอตรวจ',
-  source_identity_merge_review: 'นับรวมกับอีกรายการแล้ว',
+  historical: 'หลักฐานเก่า ยังไม่พบในรายชื่อปัจจุบัน',
+  closed: 'ปิดแล้ว',
 });
+/** A counted row whose identity the source still reviews (02_STORES dedup_status): it counts once until shown a duplicate. */
+export const IDENTITY_NOTE = 'ยังตรวจว่าซ้ำกับอีกรายการหรือไม่ นับเป็นหนึ่งสาขาไปก่อน';
 
 /** Evidence of a listing (02_STORES evidence_status). */
 export const EVIDENCE = Object.freeze({
@@ -251,7 +254,7 @@ export const safeURL = value => {
 
 /** Retained for tests and scripted exports; there is no CSV control in the UI. */
 export function toCSV(rows) {
-  const headers = ['id', 'brand', 'brandId', 'name', 'venue', 'mallId', 'province', 'district', 'segment', 'channel', 'cohort', 'status', 'evidence', 'latitude', 'longitude', 'placed', 'geometryRole', 'areaId', 'source', 'checkedOn'];
+  const headers = ['id', 'brand', 'brandId', 'name', 'venue', 'mallId', 'province', 'district', 'segment', 'channel', 'cohort', 'review', 'identity', 'status', 'evidence', 'latitude', 'longitude', 'placed', 'pointWithheld', 'geometryRole', 'areaId', 'source', 'checkedOn'];
   const quote = v => { const s = v == null ? '' : String(v); return '"' + (/^[=+@\-]/.test(s) ? "'" + s : s).replaceAll('"', '""') + '"'; };
   return '\uFEFF' + [headers, ...rows.map(r => headers.map(h => r[h]))].map(a => a.map(quote).join(',')).join('\r\n');
 }

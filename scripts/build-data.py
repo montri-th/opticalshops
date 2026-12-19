@@ -11,19 +11,31 @@ CityMETER: Optical shops แล้ว publish ที่ https://github.com/montr
 
 The master (CityMETER Optical Shops Thailand — Research Master, registry research.TH.optical) stays outside the repository:
 only the fields the page reads are published (no telephone numbers, no street addresses). Every count follows the
-master's own rule (tab MCP_SPATIAL_POLICY, `count_eligibility`): distinct outlet_id still in the retailer's primary
-listing (dedup_status source_listing_retained) with a named province — the cohort `listed`, the page's default. The
-other rows (identity under review, merged into another outlet, or no province) stay in the file as the cohort `review`
-and are never added to the default count.
+master's counting rule of 2026-12-19 (00_README วิธีนับร้าน, VERBATIM: “ใช้ physical_site_id ก่อน outlet_id เมื่อซ้ำให้เลือก
+แถวหลักของสถานที่เดียว ห้ามรวมเพราะชื่อหรือจุดอาคารเดียวกัน ห้ามใช้จุดโครงการหรือจุดประมาณเป็นทางเข้า”) and the request of
+2026-12-19 12:27 (VERBATIM: “นับ physical_site_id ที่ไม่ว่างครั้งเดียว มิฉะนั้นใช้ outlet_id อย่าตัดตาม BD อย่างเดียว”):
+one count per physical site — physical_site_id when the master gives one, else outlet_id — at the site's primary row
+(the one row of the site with dedup_status source_listing_retained), with a named province, still in its source's
+current listing (operating_status is not historical_current_status_unresolved, nor closed). That is the cohort
+`listed`, the page's default. A row's dedup_status alone never removes it from the count; it is kept as `identity`.
+The other rows stay in the file as the cohort `review` (review: same_site · no_province · historical · closed) and are
+never added to the default count.
 
-A row is placed (latitude/longitude) only by the master's own evidence or the owner's host rule:
-  own    the source's own published point (geometry_status source_point_not_field_verified);
-  host   the host complex point the master records (geometry_status host_context_only) — not a shopfront;
-  venue  owner 2026-11-29 01:29 (MCP_SPATIAL_POLICY demo_host_venue_link_owner_approval_20261129, VERBATIM: “ใช้ได้ อนุญาต
-         …”): the point of the CityMETER retail venue (01_VENUES, the Shopping Center demo's data/venues.json) the
-         official branch listing names, when the master confirms the located-in link and the venue lies in the row's
-         province — a reference point, never the shop's own position or entrance;
-otherwise it has no point: it stays in the counts of its province and in the table, never a zero of a neighbourhood.
+A row has a point only by the master's own evidence or the owner's host rule:
+  own     the source's own published point (geometry_status source_point_not_field_verified);
+  host    the host complex point the master records (geometry_status host_context_only) — not a shopfront;
+  approx  an approximate frontage reference (geometry_status approximate_frontage_reference) — it places the row in its
+          neighbourhood and group, and is never drawn and never an entrance;
+  venue   owner 2026-11-29 01:29 (MCP_SPATIAL_POLICY demo_host_venue_link_owner_approval_20261129, VERBATIM: “ใช้ได้ อนุญาต
+          …”): the point of the CityMETER retail venue (01_VENUES, the Shopping Center demo's data/venues.json) the
+          official branch listing names, when the master confirms the located-in link and the venue lies in the row's
+          province — a reference point, never the shop's own position or entrance.
+A held point (geometry_status source_location_conflict_held) is never used, and no raw source coordinate stands in for
+it. Display and counting are kept apart: an approx point, and a point whose redistribution right GEOCODE_LOG says is not
+yet confirmed, still count (neighbourhood, group) but are withheld (`pointWithheld`): the published file carries no
+coordinate for them, and the group builder reads them only from the private side file --private-out, kept outside the
+repository. Otherwise a row has no point: it stays in the counts of its province and in the table, never a zero of a
+neighbourhood.
 A point more than 5 km outside every province (a wrong pin) is not used.
 
 Frames come from the family, never drawn here: provinces from CityMETER production (montri-th/commercialdistrict
@@ -116,6 +128,7 @@ def main():
     ap.add_argument('--luxury', required=True)
     ap.add_argument('--read-on', required=True, help='the day the master was exported (YYYY-MM-DD)')
     ap.add_argument('--out', default=str(ROOT / 'data'))
+    ap.add_argument('--private-out', help='side file for the withheld points (outside the repository; read by build-groups.py)')
     a = ap.parse_args()
     out = Path(a.out)
     cd, sc, lux = Path(a.commercialdistrict), Path(a.shoppingcenter), Path(a.luxury)
@@ -216,13 +229,41 @@ def main():
         centers[key] = rec
         return rec
 
+    # ---- physical sites (00_README วิธีนับร้าน, 2026-12-19): one count per site, at its primary row ------------------
+    site_rows = defaultdict(list)
+    for r in stores:
+        if text(r.get('physical_site_id')):
+            site_rows[text(r['physical_site_id'])].append(r)
+    site_primary = {}
+    for sid, rs in site_rows.items():
+        prim = [text(r['outlet_id']) for r in rs if text(r.get('dedup_status')) == 'source_listing_retained']
+        if len(prim) != 1:
+            raise SystemExit(f'physical site {sid}: {len(prim)} rows with dedup_status source_listing_retained (expected 1)')
+        site_primary[sid] = prim[0]
+    # ---- point rights (GEOCODE_LOG evidence_rights): a point not yet cleared for redistribution counts, never published
+    rights_held = set()
+    if 'GEOCODE_LOG' in wb.sheetnames:
+        rights_held = {text(g.get('key')) for g in table(wb, 'GEOCODE_LOG') if 'ยังไม่ยืนยันสิทธิ' in text(g.get('evidence_rights'))}
+    private_points = {}
+
     for r in stores:
         oid = text(r['outlet_id'])
         dedup = text(r.get('dedup_status'))
         prov = province_of(r.get('province'))
         if text(r.get('province')) and not prov:
             unknown_province_labels[text(r.get('province'))] += 1
-        listed = 'source_listing_retained' in dedup and bool(prov)
+        sid, status = text(r.get('physical_site_id')), text(r.get('operating_status'))
+        if sid and site_primary.get(sid) != oid:
+            review = 'same_site'
+        elif not prov:
+            review = 'no_province'
+        elif 'closed' in status:
+            review = 'closed'
+        elif status == 'historical_current_status_unresolved':
+            review = 'historical'
+        else:
+            review = ''
+        listed = not review
         # venue: a confirmed located-in link to 01_VENUES, else the master's explicit published-host join to a production centre
         link = text(r.get('common_retail_venue_link_status'))
         vid = text(r.get('common_retail_venue_ids')) if text(r.get('common_retail_venue_ids')) and link in CONFIRMED_LINKS else ''
@@ -236,19 +277,25 @@ def main():
         # placement
         lat, lon = num(r.get('latitude')), num(r.get('longitude'))
         gstatus = text(r.get('geometry_status'))
-        placed = ''
-        if inside_box(lon, lat) and gstatus == 'source_point_not_field_verified':
+        placed = withheld = ''
+        if gstatus == 'source_location_conflict_held':
+            lat = lon = None  # held: never used, and raw_source_latitude/longitude are never read
+        elif inside_box(lon, lat) and gstatus == 'source_point_not_field_verified':
             placed = 'own'
         elif inside_box(lon, lat) and gstatus == 'host_context_only':
             placed = 'host'
+        elif inside_box(lon, lat) and gstatus == 'approximate_frontage_reference':
+            placed, withheld = 'approx', 'approximate'
         else:
             lat = lon = None
+        if placed and oid in rights_held:
+            withheld = withheld or 'rights'
         if placed:
             at = province_at(lon, lat)
             if at == '?':
                 wrong_pins.append(oid)
                 lat = lon = None
-                placed = ''
+                placed = withheld = ''
             elif prov and at and at != prov['code']:
                 province_mismatch.append({'id': oid, 'named': prov['code'], 'point': at})
         if not placed and venue and venue['externalId'] and venue['latitude'] is not None and prov \
@@ -265,13 +312,14 @@ def main():
             'id': oid, 'brand': text(r.get('brand_name')), 'brandId': text(r.get('brand_id')),
             'name': text(r.get('store_name')), 'venue': venue['name'] if venue else '', 'mallId': venue['id'] if venue else '',
             'province': prov['en'] if prov else '', 'district': text(r.get('district')),
-            'segment': seg, 'channel': channel, 'cohort': 'listed' if listed else 'review',
-            'review': '' if listed else ('no_province' if 'source_listing_retained' in dedup else dedup),
+            'segment': seg, 'channel': channel, 'cohort': 'listed' if listed else 'review', 'review': review,
+            'identity': '' if dedup == 'source_listing_retained' else dedup, 'site': sid,
+            'siteOf': site_primary[sid] if review == 'same_site' else '',
             'status': text(r.get('operating_status')), 'evidence': text(r.get('evidence_status')),
             'sourceType': text(r.get('source_type')), 'format': fmt,
             'source': text(r.get('source_url')), 'statusSource': text(r.get('status_source_url')),
             'checkedOn': day(r.get('checked_on')), 'sourceDate': day(r.get('source_date')),
-            'latitude': lat, 'longitude': lon, 'placed': placed,
+            'latitude': None if withheld else lat, 'longitude': None if withheld else lon, 'placed': placed, 'pointWithheld': withheld,
             'geometryRole': text(r.get('geometry_role')), 'geometryStatus': gstatus,
             'coordinateSource': text(r.get('coordinate_source_url')),
             'unitFloor': text(r.get('unit_floor')), 'group': text(r.get('operator_group')), 'areaId': area,
@@ -281,6 +329,9 @@ def main():
         if row['statusSource'] == row['source']:
             row['statusSource'] = ''
         rows.append(row)
+        if withheld:
+            private_points[oid] = [lat, lon, placed, withheld]
+            report['withheld'][withheld] += 1
         report['cohort'][row['cohort']] += 1
         report['placed:' + row['cohort']][placed or 'none'] += 1
         if row['review']:
@@ -387,7 +438,13 @@ def main():
         'dataset': 'CityMETER Optical Shops Thailand', 'datasetTh': 'ร้านแว่นตา', 'registryId': 'research.TH.optical',
         'productId': 'opticalShops', 'asOf': readme_day(readme.get('ตรวจแหล่งข้อมูล ณ วันที่')) or a.read_on, 'readOn': a.read_on,
         'grain': 'one candidate outlet record of the research master (02_STORES) after source identity reconciliation — not a field-verified shopfront',
-        'countRule': policy.get('count_eligibility', ''), 'countUnit': policy.get('count_unit', ''),
+        'countRule': readme.get('วิธีนับร้าน', ''), 'countUnit': 'physical_site_id when the master gives one, else outlet_id',
+        'countApplied': 'one count per physical site at its primary row (dedup_status source_listing_retained); a row without a site id '
+                        'counts once whatever its dedup_status; a named province and a current listing (not historical_current_status_unresolved, not closed) are required',
+        'policyCountEligibility': policy.get('count_eligibility', ''),
+        'sites': len(site_primary), 'siteRows': sum(len(v) for v in site_rows.values()),
+        'listedWithIdentityReview': sum(1 for x in rows if x['cohort'] == 'listed' and x['identity']),
+        'withheldPoints': dict(Counter(x['pointWithheld'] for x in rows if x['pointWithheld'])),
         'master': {'title': 'CityMETER Optical Shops Thailand — Research Master', 'tab': '02_STORES',  # no link: the sheet is internal (0.1.7)
                    'exportSha256': sha256_file(a.master), 'exportedOn': a.read_on, 'rows': len(stores)},
         'records': len(rows), 'listed': len(listed), 'review': len(rows) - len(listed),
@@ -399,7 +456,8 @@ def main():
         'limitations': [
             'Listings are source observations (official retailer locators, an association directory, manufacturer stockist lists), not field-verified operating shops.',
             'Coverage is what the research collected, not a census of every optical shop in Thailand.',
-            'Host and venue points are reference points, not shop entrances or units.',
+            'Host and venue points are reference points, not shop entrances or units; an approximate frontage reference counts but is not drawn.',
+            'A point whose redistribution right is not yet confirmed counts in its neighbourhood and group but is not published.',
             'Public access to a listing does not establish a redistribution or commercial reuse right; brand marks belong to their owners.',
             'Do not infer sales, footfall, income or demand from shop presence.',
         ],
@@ -413,6 +471,15 @@ def main():
     for x in published['rows']:
         x.pop('coordinateSource', None)
     dump(out / 'optical.json', point_codec.pack(published))
+    if a.private_out:
+        priv = Path(a.private_out).resolve()
+        if ROOT.resolve() in priv.parents:
+            raise SystemExit('--private-out must lie outside the repository')
+        priv.parent.mkdir(parents=True, exist_ok=True)
+        dump(priv, {'note': 'withheld points (approximate frontage, rights not confirmed): for scripts/build-groups.py only; never publish',
+                    'masterExportSha256': sha256_file(a.master), 'points': private_points})
+    elif private_points:
+        print(f'note: {len(private_points)} withheld points not written (no --private-out); groups will not place them', file=sys.stderr)
     dump(out / 'neighborhoods.geojson', {'type': 'FeatureCollection', 'name': 'CityMETER central neighbourhood registry (optical subset)', 'metadata': hood_meta, 'features': hoods})
     dump(out / 'provinces.geojson', {'type': 'FeatureCollection', 'metadata': {
         'source': prov_src['metadata'].get('source'), 'sourceRepository': 'https://github.com/montri-th/commercialdistrict',
@@ -425,6 +492,10 @@ def main():
         'counts': {k: dict(v) for k, v in report.items()},
         'unknownProvinceLabels': dict(unknown_province_labels),
         'wrongPins': wrong_pins, 'pointInOtherProvince': province_mismatch,
+        'sites': {'sites': len(site_primary), 'rows': sum(len(v) for v in site_rows.values()),
+                  'secondary': sorted(x['id'] for x in rows if x['review'] == 'same_site')},
+        'listedWithIdentityReview': sorted(x['id'] for x in rows if x['cohort'] == 'listed' and x['identity']),
+        'withheldPoints': sorted(private_points),
         'crosswalk': {'uuidToVenue': len(crosswalk), 'conflicts': sorted(conflicts)},
         'centers': len(centers_out), 'centersWithPoint': sum(1 for c in centers_out if c['latitude'] is not None),
         'buildings': {'features': len(buildings), 'venues': building_meta['venues']},

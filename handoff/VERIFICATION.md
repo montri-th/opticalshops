@@ -1,3 +1,29 @@
+# Verification record — release 0.2.4 (2026-12-19)
+
+Dataset: the Optical shops research master as Codex corrected and checked it on 19 Dec 2026 (change log YCL-20261219-OPT-QA-01 to 18; export 12:25 +07:00, SHA-256 `e6db689a…b73a69c`, 3,618 rows with the Yala shop on sheet row 3619, asOf 2026-10-25). Count rule of the master's 00_README (2026-12-19) and of the request of 12:27: one count per physical site, a dedup status alone never removes a row. 3,590 listed, 28 review (same site 26 · no province 1 · historical 1), 856 brands; groups rebuilt with rule `opc-2026-12-18` and the private side file of withheld points: 990 groups (venue 332 · market 655 · roadside 3), 1,576 counted members, 171 markets without an optical shop.
+
+## The rows the request names (script on the release files, not on the sheet's coordinates)
+
+| Sheet row | Outlet | Result |
+|---|---|---|
+| 2523 / 3079 | `OPL-aa1367d3c5b2901b` / `OPL-28c9ed369642bd13` | one site `OPS-aa1367d3c5b2901b`: 2523 counted, 3079 review `same_site` (`siteOf` 2523), neither in a group |
+| 2531 / 3076 | `OPL-3466f8a050983ee8` / `OPL-4568f52c3b6f5be6` | one site: 2531 counted, 3076 review `same_site`; both members of the Cha-am market group, which counts 1 shop |
+| 2632, 2741 | `OPL-60c8179fe74a3e88`, `OPL-5f242b32db5eefea` | no site id, dedup_status source_identity_merge_review: both counted, marked `identity`; 2741 in the market group ตลาดหนองหรือ |
+| 3550, 3140 | `OPL-a5ababe16de6e517`, `OPL-d82de7ff4a1ba233` | ซินแซการแว่น สาขา 1 and 2 (two brand ids, 447 m apart): both counted; 3140's point, in another province in 0.2.3, now lies in Roi Et; both in the market group ตลาดสดทุ่งเจริญ (6 shops, 5 operators) |
+| 3548 | `OPL-5de8a9f1cb2858c0` | แว่นตาพลาญชัย, approximate frontage (±25 m): counted, `placed: approx`, in the same Roi Et group, no published point |
+| 3619 | `OPL-1dd6552f198862d9` | ห้างศรีศิลป์การแว่น ยะลา: counted, its point withheld (GEOCODE_LOG: rights not confirmed), a member of the market group ตลาดเช้ารถไฟยะลา (3 shops) with Top Charoen Yala `OPL-5b5440264b909922` 29 m away under another brand — two outlets, not merged |
+
+## Automated (unit)
+
+`npm test` — **184/184 passed** (Node 22): new tests for the physical-site rule and the named rows (`tests/model.test.js`), for groups counting a site once and withheld points (`tests/groups.test.js`), and for the English of the new words (`tests/lang-en.test.js`); the fixtures of the other tests take this release's counts.
+
+## Rendered harness (local, Playwright + Chromium in the container)
+
+- ร้านที่ in Thai: ทั้งหมด 990 groups, first finding 51% (870 of 1,694), the first view frames ตลาดสวนพลู (6 outlets); ในศูนย์การค้า 1,246 outlets in 332 venues (most: Fashion Island 17); นอกศูนย์การค้า 658 groups; no coordinate on screen; no page error; the decoded file holds 2,926 points for 3,618 rows (2 withheld) and 360 venues.
+- English sweep of 16 views: no coordinate on screen; `missing` found one string (a counted outlet's status with the identity note), fixed with a pattern in `js/lang-en.js` and a test.
+- Store cards in Thai and English: the Yala shop reads “Has a point for counting, not shown on the map · The right to publish this point is not yet confirmed”; the Roi Et shop “Approximate shopfront position · not shown as a pin or an entrance”; row 3079 “The same place as another record; counted once, at the main record”; `missing` empty.
+- Phone 393 × 740, English dark: the first finding at the bottom, `missing` empty.
+
 # Verification record — release 0.2.3 (2026-12-18)
 
 Dataset: the Optical shops research master exported 18 Dec 2026 17:10 (+07:00) after round 4 (SHA-256 `67e9ecdb…a15438e`, 3,617 rows, 3,601 listed, 871 brands, asOf 2026-10-25); groups rebuilt (rule `opc-2026-12-18`, unchanged): the same 989 groups, likely inside a mall 518, no point 696 of the outlets outside groups.
@@ -8,6 +34,14 @@ Dataset: the Optical shops research master exported 18 Dec 2026 17:10 (+07:00) a
 - Claude's own check of the 45 new-shop decisions against today's 02_STORES (with the 361 rows of round 3): one is a round-3 row with the same name and address (ศูนย์แว่นตาเรือนทอง, → `same_as_outlet`), one differs by a letter from a register shop in the same subdistrict (Max optical / Mac Optical, → `unclear`); 43 rows became 40 shops (three pairs are one shop from two lists) under round 3's rules.
 - Round 4 (export 17:10 against 17:00): 02_STORES 3,577 → 3,617, the first 3,577 rows unchanged and in order, the 40 new rows equal the file in every cell (one district filled officially: ประเวศ, as the brief allowed), dates as text; 01_BRANDS 844 → 881, the 37 new rows equal the file; tab 16 exactly the 5 listed cells; 99_CHANGE_LOG kept its rows and gained the round's 3, its notes naming the district filled.
 - The group tabs for 0.2.2 (export 17:08): 989 and 1,576 rows equal the 0.2.2 CSV files in every cell, all text; the dictionary rows 38 of 38; the change-log row YCL-20261218-OPT-GROUPS-003 was written one column to the left from `before` on and ChatGPT realigned it (export 17:10).
+
+## Live checks (recorded with 0.2.4)
+
+- GitHub Pages deployed the merge of #13 (`58f4b81`); `npm run verify:live`: **194 ok, 0 failed**.
+- citymeter-pages-deploy run 50275263764 (`publish=true`): **150 / 150 live checks passed**; the family check warned `key OK=False` for opticalshops seconds after the deploy; checked again in Chrome afterwards: `/release.json` `staticKey` `70c8e4e1a49c8488` equals the only `r/<key>/js/` key in the live HTML (propagation lag).
+- Thai on citymeter.pages.dev: 871 brands, 3,601 outlets, 989 groups, 173 markets without an optical shop; ในศูนย์การค้า 1,203 outlets in 332 venues (88 brands, Fashion Island 17); นอกศูนย์การค้า 2,398 outlets, 657 groups, 815 brands; 51% (865 of 1,702), first view ตลาดสวนพลู (6).
+- English: roadside labels read “On the road, Phra Nakhon: 5 outlets, 5 brands. Select to explore the group”, the list “On roads · Bangkok”; `missing` empty.
+- Phone 393 × 740 in Thai light and English dark: no horizontal scroll; no coordinate on screen; the owner's theme set back to auto.
 
 ## Automated (unit)
 
