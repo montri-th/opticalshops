@@ -66,7 +66,7 @@ test('the central registry outlines: CMN-TH codes, closed rings inside Thailand,
   const geo = JSON.parse(fs.readFileSync(new URL('../data/neighborhoods.geojson', import.meta.url)));
   const provinces = JSON.parse(fs.readFileSync(new URL('../data/provinces.geojson', import.meta.url)));
   const codes = new Set(provinces.features.map(f => f.id));
-  assert.equal(geo.features.length, 352, 'only the neighbourhoods that hold an optical outlet are published');
+  assert.equal(geo.features.length, 354, 'only the neighbourhoods that hold an optical outlet are published');
   const ids = new Set();
   for (const feature of geo.features) {
     const p = feature.properties;

@@ -2,8 +2,8 @@
   "schemaVersion": "1.3.0",
   "documentType": "product-brief",
   "productId": "citymeter-optical-shops",
-  "productVersion": "0.2.3",
-  "updatedOn": "2026-12-18",
+  "productVersion": "0.2.4",
+  "updatedOn": "2026-12-19",
   "datasetCheckedOn": "2026-10-25",
   "language": "th-TH",
   "languages": [
@@ -14,7 +14,7 @@
   "repository": "https://github.com/montri-th/opticalshops",
   "liveUrl": "https://montri-th.github.io/opticalshops/",
   "citymeterPagesUrl": "https://citymeter.pages.dev/opticalshops/",
-  "cacheTag": "20261218-r5",
+  "cacheTag": "20261219-r1",
   "shell": {
     "name": "citymeter-shell",
     "version": "0.7.5"
@@ -42,8 +42,8 @@
     "rows": "the focused selection: pins, counters, table",
     "scopeRows": "filters before any area selection: the first finding's denominator, the choropleth, the charts, exclusive/shared",
     "cohorts": {
-      "listed": 3601,
-      "review": 16,
+      "listed": 3590,
+      "review": 28,
       "default": "listed"
     }
   },
@@ -51,25 +51,25 @@
     "rule": "group lens (default since 0.2.0): share of the outlets outside malls that stand within 300 m of a market (outlets in market groups / outlets in market groups, roadside groups and lone street outlets), per selection; the first view frames the market group with most outlets. ย่าน lens: share of distinct brands held by the three registry neighbourhoods with most brands",
     "fixtures": {
       "areas": [
-        "CMN-TH-636BC89A7A",
         "CMN-TH-X19C4E42927",
+        "CMN-TH-636BC89A7A",
         "CMN-TH-0001"
       ],
       "names": [
-        "วงแหวนรามอินทรา",
         "ราชประสงค์–ชิดลม",
+        "วงแหวนรามอินทรา",
         "สยาม"
       ],
-      "brands": 35,
-      "totalBrands": 871,
-      "outlets": 65,
-      "totalOutlets": 3601
+      "brands": 40,
+      "totalBrands": 856,
+      "outlets": 70,
+      "totalOutlets": 3590
     },
     "camera": "city preset (pitch 56, bearing 28) framing the three, the bottom edge above the legend (pitchedPadding)",
     "groupFixtures": {
-      "nearMarket": 865,
-      "outsideMalls": 1702,
-      "share": 50.8,
+      "nearMarket": 870,
+      "outsideMalls": 1694,
+      "share": 51.4,
       "topMarketGroup": "ตลาดสวนพลู (6 outlets, 6 operators)"
     }
   },
@@ -77,47 +77,62 @@
     "master": {
       "title": "CityMETER Optical Shops Thailand — Research Master",
       "tab": "02_STORES",
-      "exportSha256": "67e9ecdb119fb5622b91dc0e4d2f50529576928190f5ac82205478aa4a15438e",
-      "exportedOn": "2026-12-18",
-      "rows": 3617
+      "exportSha256": "e6db689a929a3915c2a049fe694e08da767bc81a3d0126b10ae812c98b73a69c",
+      "exportedOn": "2026-12-19",
+      "rows": 3618
     },
     "files": {
-      "data/optical.json": "ddf2736ca5122fdcb748301a4ddae9ed8aa4b1b5e991417d6656ed98140f5f72",
-      "data/neighborhoods.geojson": "ecd011f96ee55ad0d125aa7d9987fcf32c2f1fc3263f007fc30aabcf39275474",
+      "data/optical.json": "892c827b9ba284c0cdfeb275ce312363bba4a188e1e0574955df2494804024ab",
+      "data/neighborhoods.geojson": "200b1b570c6a193acef5a1856ae75621f04d41635e8a84ef418c94f652b4f69c",
       "data/provinces.geojson": "f1a05c9f6903fd024c8ad4e0f0892a616a44a6d74dd8e4b05df903da26fce747",
-      "data/venue-buildings.geojson": "6236f1511509fe9afa1d09f400a20520e64cf0e8c906525d67bdc5fc42d773d8",
+      "data/venue-buildings.geojson": "676f084b2662ff1161060713f907a9421373792f33822ac11215d7a931efc154",
       "data/brand-logos.json": "fb65d9997ac596d76f023ca183912c0e0cf758b1c2b2368a517cae84c272ed87",
       "data/venue-logos.json": "eef0ccf8d6c592fb5cfeda359a964f28d1c07ca0ac4734957e1ba6a8f3b588d0",
       "assets/brand-logos.svg": "743cf9ce448f3877eb40f39f6e0ab1de94c4009edb0c80f44310a32af5193e43",
-      "data/groups.geojson": "984760634958915d7c36a436b5819b476a43422c9050410ab54e31a5e3add324",
-      "data/market-gaps.json": "f5fb0ed3a02b61815b2f5469b03fec23cd439e417b1612158863ac13f8aaedb1"
+      "data/groups.geojson": "1ee4363e8d6bab2d1b6a8dd42522cf3e0a33a0ed65a45997202d0b17f4229b0d",
+      "data/market-gaps.json": "8de21b61ace337faeb73840c32b7f1b40d8018a902ec2c894b52c7429121d6ed"
     },
     "counts": {
-      "records": 3617,
-      "listed": 3601,
-      "review": 16,
-      "listedPlaced": 2808,
+      "records": 3618,
+      "listed": 3590,
+      "review": 28,
+      "listedPlaced": 2907,
       "placedBy": {
-        "own": 2601,
-        "host": 125,
-        "venue": 82
+        "own": 2596,
+        "host": 310,
+        "approx": 1
       },
-      "listedBrands": 871,
+      "withheldPoints": {
+        "rights": 1,
+        "approximate": 1
+      },
+      "sites": 26,
+      "siteRows": 52,
+      "listedWithIdentityReview": 11,
+      "listedBrands": 856,
       "provinces": 77,
       "venues": 360,
-      "neighbourhoods": 352,
-      "listedInNeighbourhoods": 849,
+      "neighbourhoods": 354,
+      "listedInNeighbourhoods": 904,
       "brandLogos": 57,
-      "outletsWithBrandLogo": 2705,
+      "outletsWithBrandLogo": 2706,
       "venueLogos": 81,
       "groups": {
         "venue": 332,
-        "market": 653,
-        "roadside": 4
+        "market": 655,
+        "roadside": 3
       },
-      "countedOn": "2026-12-18"
+      "groupMembersListed": 1576,
+      "countedOn": "2026-12-19"
     },
-    "method": "DATA_METHOD.md · docs/NEIGHBORHOOD_METHOD.md"
+    "method": "DATA_METHOD.md · docs/NEIGHBORHOOD_METHOD.md",
+    "countRule": {
+      "readme": "ใช้ physical_site_id ก่อน outlet_id เมื่อซ้ำให้เลือกแถวหลักของสถานที่เดียว ห้ามรวมเพราะชื่อหรือจุดอาคารเดียวกัน ห้ามใช้จุดโครงการหรือจุดประมาณเป็นทางเข้า",
+      "applied": "one count per physical site at its primary row (dedup_status source_listing_retained); a row without a site id counts once whatever its dedup_status; a named province and a current listing (not historical_current_status_unresolved, not closed) are required",
+      "unit": "physical_site_id when the master gives one, else outlet_id",
+      "policyText": "นับ outlet_id แบบไม่ซ้ำที่ยังอยู่ในรายชื่อแหล่งหลักของผู้ค้าปลีก มีสถานะ source_listing_retained และระบุจังหวัดได้",
+      "note": "MCP_SPATIAL_POLICY count_eligibility still names dedup_status source_listing_retained; the 2026-12-19 README rule and request decide (reported to the owner)"
+    }
   },
   "visualSystem": {
     "lds": "0.9.7 (v0.9.7-owner.1, standalone-0.9.7-r1, color-srgb-10)",
@@ -125,7 +140,9 @@
     "categorical": "series 1–6 for the six shop groups"
   },
   "invariants": [
+    "one count per physical site (physical_site_id, else outlet_id) at its primary row; a dedup status alone never removes a row (master 2026-12-19)",
     "one pin per research-master outlet row; never aggregated; coordinates never moved (screen displacement only)",
+    "display apart from counting: a held point is never used; an approximate frontage or a point not cleared for redistribution counts (neighbourhood, group) and is never published",
     "a host or venue point is a reference, never the shop's position",
     "an outlet without a point stays in its province's counts and in the table; it is never a neighbourhood's zero",
     "distinct brands are never summed across areas",
@@ -135,8 +152,8 @@
   "openDecisions": [
     {
       "id": "rights-points",
-      "question": "Publish outlet points (237 of them from Google Maps records) or counts only?",
-      "default": "points published as in Luxury Brands, under the owner's request of 2026-12-09",
+      "question": "Publish outlet points (266 listed ones from Google Maps place records the sources link to) or counts only?",
+      "default": "points published as in Luxury Brands, under the owner's request of 2026-12-09; since 0.2.4 a point the master's GEOCODE_LOG marks as not yet cleared for redistribution, and an approximate frontage, count but are not published",
       "options": [
         "keep as is",
         "drop the Google Maps points (rows keep their counts)",

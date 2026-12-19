@@ -103,7 +103,8 @@ export function groupsForPlace(groups, place) {
 /**
  * The first finding of the group lens, on the rows in view: the shops outside malls and how many of them stand within
  * MARKET_REACH_M of a market, then the largest market group (by shops) — the group the first view opens on.
- *   outside  rows not in a venue group and not likely inside a venue, with a place: a group, or their own point
+ *   outside  rows not in a venue group and not likely inside a venue, with a place: a group, or their own point (shown,
+ *            or withheld but counted — scripts/build-groups.py places it the same way)
  *   near     rows in a market group
  * Never a UI constant: it is counted again for every filter.
  */
@@ -112,7 +113,7 @@ export function summarizeGroupInsight(rows = [], groups, {byId, likelyVenue = ne
   const outside = rows.filter(r => {
     const kind = kindOfRow(r, index);
     if (kind === 'venue' || likelyVenue.has(r.id)) return false;
-    return Boolean(kind) || (r.placed === 'own' && hasPoint(r));
+    return Boolean(kind) || (r.placed === 'own' && hasPoint(r)) || ((r.placed === 'own' || r.placed === 'approx') && Boolean(r.pointWithheld));
   });
   const near = outside.filter(r => kindOfRow(r, index) === 'market');
   const counts = new Map();

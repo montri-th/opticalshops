@@ -9,17 +9,17 @@ const current = filterRows(data.rows);
 // แฟชั่นไอส์แลนด์, เซ็นทรัลเวิลด์, เซ็นทรัล พระราม2 (CityMETER retail venue registry ids).
 const topIds = ['SC-000337', 'SC-001245', 'SC-000887'];
 
-test('the venues holding most brands: 29 of 871 brands in 40 of 3,601 listed outlets', () => {
+test('the venues holding most brands: 30 of 856 brands in 42 of 3,590 listed outlets', () => {
   const first = summarizeFirstInsight(current, data.centers);
   assert.deepEqual(first.centerIds, topIds);
   assert.deepEqual(first.centers.map(c => [c.name, c.brands, c.pos]), [
-    ['แฟชั่นไอส์แลนด์', 17, 17], ['เซ็นทรัลเวิลด์', 13, 13], ['เซ็นทรัล พระราม2', 10, 10],
+    ['แฟชั่นไอส์แลนด์', 17, 17], ['เซ็นทรัลเวิลด์', 14, 15], ['เซ็นทรัล พระราม2', 10, 10],
   ]);
-  assert.equal(first.brands, 29);
-  assert.equal(first.totalBrands, 871);
-  assert.equal(first.share, 29 / 871 * 100);
-  assert.equal(first.pos, 40);
-  assert.equal(first.totalPos, 3601);
+  assert.equal(first.brands, 30);
+  assert.equal(first.totalBrands, 856);
+  assert.equal(first.share, 30 / 856 * 100);
+  assert.equal(first.pos, 42);
+  assert.equal(first.totalPos, 3590);
 });
 
 test('the venue set selects the same rows, brands and mapped feature identities', () => {
@@ -46,7 +46,7 @@ test('a brand in all three venues counts once, not three times', () => {
 test('the venue set intersects search and single-venue filters', () => {
   const ids = new Set(topIds);
   const selected = filterRows(data.rows, {mallIds: ids, search: 'Better Vision'});
-  assert.equal(selected.length, 3);
+  assert.equal(selected.length, 4, 'a centralwOrld card whose identity is still reviewed counts once (master 2026-12-19)');
   assert.ok(selected.every(r => ids.has(r.mallId) && r.brand === 'Better Vision'));
   assert.equal(filterRows(data.rows, {mallIds: ids, mallId: topIds[0]}).length, 17);
   assert.deepEqual(filterRows(data.rows, {mallIds: new Set()}), []);
@@ -72,7 +72,7 @@ test('outlets outside every venue keep their denominators; empty inputs give zer
   assert.deepEqual(first.centerIds, []);
   assert.equal(first.brands, 0);
   assert.equal(first.totalPos, street.length);
-  assert.equal(summarizeFirstInsight(current, []).totalPos, 3601);
+  assert.equal(summarizeFirstInsight(current, []).totalPos, 3590);
   const empty = {centers: [], centerIds: [], brands: 0, totalBrands: 0, share: 0, pos: 0, totalPos: 0};
   assert.deepEqual(summarizeFirstInsight([], data.centers), empty);
   assert.deepEqual(summarizeFirstInsight(), empty);

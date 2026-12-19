@@ -9,7 +9,7 @@
  * - "pos" = number of observation rows (brand–point-of-sale records)
  * - exclusive/shared compare ALL assigned neighborhoods in the selection, never a top-N
  */
-import {SEGMENTS, CHANNELS, VENUE_KINDS, REVIEW_REASONS, EVIDENCE, hasPoint, isClosed} from './model.js';
+import {SEGMENTS, CHANNELS, VENUE_KINDS, REVIEW_REASONS, IDENTITY_NOTE, EVIDENCE, hasPoint, isClosed} from './model.js';
 import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js';
 import {buildNeighborhoodChartModel} from './chart-model.js';
 
@@ -20,10 +20,19 @@ const uniq = values => [...new Set(values.filter(Boolean))];
 /**
  * Thai reading of where a row's point comes from (scripts/build-data.py `placed` + the master's geometry_role); never
  * upgrades precision. own = the source's own point · host = the host complex point the master records · venue = the
- * point of the CityMETER retail venue the listing names (owner rule of 2026-11-29: a reference, not the shop).
+ * point of the CityMETER retail venue the listing names (owner rule of 2026-11-29: a reference, not the shop) · approx =
+ * an approximate frontage reference. A withheld point (`pointWithheld`) counts in its neighbourhood and group but is not
+ * published: an approximate frontage is never shown as an entrance, and a point not yet cleared for redistribution is not
+ * shown at all (master 2026-12-19: display and counting are kept apart).
  */
 export function describeGeometry(row = {}) {
   const role = text(row.geometryRole), placed = text(row.placed), status = text(row.geometryStatus);
+  if (row.pointWithheld === 'approximate' || placed === 'approx') {
+    return {level: 'approx', label: 'ตำแหน่งแนวหน้าร้านโดยประมาณ', note: 'ใช้นับย่านและกลุ่มเท่านั้น ไม่แสดงเป็นจุดหรือทางเข้าบนแผนที่'};
+  }
+  if (row.pointWithheld === 'rights') {
+    return {level: 'withheld', label: 'มีจุดสำหรับนับ แต่ไม่แสดงบนแผนที่', note: 'ยังไม่ยืนยันสิทธิ์เผยแพร่จุดนี้ · ใช้นับย่านและกลุ่มเท่านั้น'};
+  }
   if (!hasPoint(row)) {
     const why = /held|conflict/.test(status) ? 'พิกัดจากแหล่งขัดกับที่อยู่ จึงยังไม่ใช้' : /viewport/.test(status) ? 'แหล่งให้แค่กึ่งกลางหน้าแผนที่ ไม่ใช่จุดร้าน'
       : 'แหล่งยังไม่ให้จุดร้าน';
@@ -45,7 +54,7 @@ export function describeStatus(row = {}) {
   if (isClosed(row)) return {tone: 'closed', label: 'ปิดถาวร', detail: 'พบหลักฐานปิดถาวร'};
   if (row.cohort === 'review') return {tone: 'pending', label: 'รอตรวจ', detail: REVIEW_REASONS[row.review] || 'อยู่นอกจำนวนหลัก'};
   switch (row.status) {
-    case 'source_listed_not_field_verified': return {tone: 'listed', label: 'พบในแหล่งข้อมูล', detail: `${EVIDENCE[row.evidence] || 'แหล่งข้อมูล'}ยังระบุสาขานี้ · ยังไม่ได้ลงพื้นที่`};
+    case 'source_listed_not_field_verified': return {tone: 'listed', label: 'พบในแหล่งข้อมูล', detail: `${EVIDENCE[row.evidence] || 'แหล่งข้อมูล'}ยังระบุสาขานี้ · ยังไม่ได้ลงพื้นที่${row.identity ? ` · ${IDENTITY_NOTE}` : ''}`};
     case 'historical_current_status_unresolved': return {tone: 'pending', label: 'หลักฐานเก่า', detail: 'ยังไม่พบหลักฐานปัจจุบัน รอตรวจ'};
     case 'source_listed_temporary_format_dates_unconfirmed': return {tone: 'pending', label: 'ร้านชั่วคราว', detail: 'แหล่งระบุว่าเป็นร้านชั่วคราว วันที่ยังไม่ยืนยัน'};
     default: return {tone: 'neutral', label: text(row.status) || 'ไม่ระบุสถานะ', detail: ''};

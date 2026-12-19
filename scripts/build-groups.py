@@ -4,7 +4,8 @@
     python3 -I scripts/build-groups.py --optical data/optical.json --neighborhoods data/neighborhoods.geojson \
         --shoppingcenter <montri-th/shoppingcenter checkout> --hospital <montri-th/hospital checkout> \
         --transit <montri-th/transit checkout> --grocery <montri-th/grocery checkout> \
-        --pharmacy <montri-th/pharmacy checkout> --company <montri-th/company checkout> [--out data]
+        --pharmacy <montri-th/pharmacy checkout> --company <montri-th/company checkout> \
+        [--private-points <side file of scripts/build-data.py --private-out>] [--out data]
 
 Owner 2026-12-18 14:47, VERBATIM (part): “ผมชอบประเด็นนี้ที่พี่แนะนำ "สาเหตุหลักน่าจะเป็นตลาดและใจกลางเมือง มากกว่าตัวคู่แข่ง …"
 ลองดูว่าเราสามารถจัดเป็นกลุ่มร้านแว่นอีกรูปแบบนึงได้อย่างไรจึงเหมาะสม เมื่อข้อมูลพร้อมแล้วพี่ลงมือปรับ demo web เลย …”
@@ -19,7 +20,10 @@ only a label:
                 they hold at least 3 rows of at least 2 operators (an operator group counts once).
   A row with no venue id that is likely inside a mall or host store (its channel, a mall word in its branch name, a host
   point, or within MALL_M of a mall-like venue) joins no group: it waits for its venue id (`likely_venue`).
-Groups are defined by `listed` rows (the master's count rule); `review` rows join a group that exists.
+Groups are defined by `listed` rows (the master's count rule: one per physical site); `review` rows join a group that
+exists. A withheld point (`pointWithheld`: an approximate frontage reference, or a point whose redistribution right is not
+yet confirmed) comes only from the private side file: it places its row like an own point (an approximate frontage
+counts as a street point), and never draws a group outline or centre.
 
 Markets without an optical shop: a market core with no row (any cohort) within REACH_M of its markets, ranked by the
 chain grocery and pharmacy points (CityMETER Grocery and Pharmacy demos) within REACH_M — a count of listed stores, not
@@ -178,12 +182,26 @@ def main():
     ap = argparse.ArgumentParser()
     for k in ('optical', 'neighborhoods', 'shoppingcenter', 'hospital', 'transit', 'grocery', 'pharmacy', 'company'):
         ap.add_argument('--' + k, required=True)
+    ap.add_argument('--private-points', help='withheld points (scripts/build-data.py --private-out); never published')
     ap.add_argument('--out', default=str(Path(__file__).resolve().parent.parent / 'data'))
     a = ap.parse_args()
     out = Path(a.out)
 
     opt = point_codec.unpack(json.load(open(a.optical, encoding='utf-8')))
     rows = opt['rows']
+    # Withheld points: counted (group membership, district), never drawn. Without the side file they place nothing.
+    withheld = {}
+    if a.private_points:
+        withheld = json.load(open(a.private_points, encoding='utf-8'))['points']
+    restored = 0
+    for r in rows:
+        w = withheld.get(r['id'])
+        if r.get('pointWithheld') and w and r['latitude'] is None:
+            r['latitude'], r['longitude'] = w[0], w[1]
+            restored += 1
+    missing_withheld = sorted(r['id'] for r in rows if r.get('pointWithheld') and r['latitude'] is None)
+    STREET = ('own', 'approx')
+    shown = lambda r: not r.get('pointWithheld')
     centers = {c['id']: c for c in opt['centers']}
     hoods = json.load(open(a.neighborhoods, encoding='utf-8'))['features']
     sc_path = Path(a.shoppingcenter) / 'data/venues.json'
@@ -226,7 +244,7 @@ def main():
     core_anchor = {rt: min(markets[i]['id'] for i in idx) for rt, idx in cores.items()}
 
     # ---- classify rows ----
-    own = [r for r in rows if r['placed'] == 'own' and ok(r['latitude'], r['longitude'])]
+    own = [r for r in rows if r['placed'] in STREET and ok(r['latitude'], r['longitude'])]
     own_xy = utm([r['latitude'] for r in own], [r['longitude'] for r in own]) if own else np.empty((0, 2))
     own_k = {r['id']: k for k, r in enumerate(own)}
     d_mall, _ = ml_tree.query(own_xy) if len(own) else (np.empty(0), None)
@@ -298,7 +316,7 @@ def main():
     for key, gr in groups.items():
         kind, anchor, rs = gr['kind'], gr['anchor'], gr['rows']
         listed = [r for r in rs if r['cohort'] == 'listed']
-        pts = [(r['latitude'], r['longitude']) for r in rs if r['placed'] == 'own' and ok(r['latitude'], r['longitude'])]
+        pts = [(r['latitude'], r['longitude']) for r in rs if r['placed'] == 'own' and shown(r) and ok(r['latitude'], r['longitude'])]
         name = name_en = ''
         district = ''
         anchors = []
@@ -333,6 +351,7 @@ def main():
             shape_pts = [(m['lat'], m['lon']) for m in mk] + pts
         else:
             shape_pts = pts
+            assert shape_pts, f'roadside group {anchor}: no shown point to draw it (only withheld points)'
             dist = Counter(r['district'] for r in listed if r['district'])
             district = dist.most_common(1)[0][0] if dist else ''
         sxy = utm([p[0] for p in shape_pts], [p[1] for p in shape_pts])
@@ -420,6 +439,8 @@ def main():
                       'file': 'data/districts.geojson + data/districts/*.geojson', 'sha256': d_sha,
                       'note': 'sha256 over each detail file (name, NUL, bytes) in name order, then the names file'},
         'districtNames': {'repository': 'https://github.com/montri-th/company', 'commit': commit_of(a.company), 'file': 'data/index.json (districts: code, th, p)', 'sha256': sha256_file(gz_path)},
+        'withheldPoints': {'file': 'private side file of scripts/build-data.py --private-out (not published)',
+                           'sha256': sha256_file(a.private_points) if a.private_points else '', 'restored': restored, 'missing': missing_withheld},
     }
     rules = {'ruleVersion': RULE_VERSION, 'marketLinkM': LINK_M, 'marketReachM': REACH_M, 'roadsideLinkM': ROAD_M, 'roadsideMinShops': 3,
              'roadsideMinOperators': 2, 'likelyVenueM': MALL_M, 'railMaxM': RAIL_MAX_M, 'outlineBufferM': BUFFER_M, 'venueOutlineBufferM': VENUE_BUFFER_M, 'gapMinChainStores': GAP_MIN_CHAIN,
