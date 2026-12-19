@@ -13,6 +13,15 @@ Dataset: the Optical shops research master as Codex corrected and checked it on 
 | 3548 | `OPL-5de8a9f1cb2858c0` | แว่นตาพลาญชัย, approximate frontage (±25 m): counted, `placed: approx`, in the same Roi Et group, no published point |
 | 3619 | `OPL-1dd6552f198862d9` | ห้างศรีศิลป์การแว่น ยะลา: counted, its point withheld (GEOCODE_LOG: rights not confirmed), a member of the market group ตลาดเช้ารถไฟยะลา (3 shops) with Top Charoen Yala `OPL-5b5440264b909922` 29 m away under another brand — two outlets, not merged |
 
+## Live checks (2026-12-19 ~13:10, Chrome on macOS)
+
+- GitHub Pages deployed the merge of #14 (`21cda01`); `npm run verify:live` with the manifest rebuilt at `21cda01` (230 files): **194 ok, 0 failed**.
+- citymeter-pages-deploy run 50452224417 (workflow dispatch, `publish=true`): **150 / 150 live checks passed**; the demo family check (site and live) lists opticalshops at `21cda01`, citymeter-shell 0.7.5, key OK.
+- The live `data/optical.json`: 3,618 records, 3,590 listed, 28 review, 856 brands, 26 sites, withheld points approximate 1 · rights 1, master export `e6db689a929a…`; no `latitude`/`longitude`/`lat`/`lon` field and no `coordinateSource`; the two withheld rows carry no coordinate key.
+- Thai: 990 groups; the first finding 51% (870 of 1,694), first view ตลาดสวนพลู (6); 171 markets without an optical shop; ในศูนย์การค้า 1,246 outlets in 332 venues (97 brands, Fashion Island 17), 552 likely in a mall without a venue id.
+- Store cards: the Yala shop in English (“Has a point for counting, not shown on the map · The right to publish this point is not yet confirmed”), the Roi Et shop in Thai (“ตำแหน่งแนวหน้าร้านโดยประมาณ … ไม่แสดงเป็นจุดหรือทางเข้าบนแผนที่”); `missing` empty.
+- Phone 393 × 740 in English (same-origin frame): the first finding at the bottom, no horizontal scroll, `missing` empty; no coordinate on screen in any view; the owner's theme stayed auto.
+
 ## Automated (unit)
 
 `npm test` — **184/184 passed** (Node 22): new tests for the physical-site rule and the named rows (`tests/model.test.js`), for groups counting a site once and withheld points (`tests/groups.test.js`), and for the English of the new words (`tests/lang-en.test.js`); the fixtures of the other tests take this release's counts.
