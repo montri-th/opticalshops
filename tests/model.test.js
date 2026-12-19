@@ -86,12 +86,14 @@ test('one count per physical site; a dedup status alone never removes a row (mas
   for (const r of data.rows) if (r.site) sites.set(r.site, [...(sites.get(r.site) || []), r]);
   assert.equal(sites.size, data.meta.sites);
   for (const [site, rs] of sites) assert.equal(rs.filter(r => r.cohort === 'listed').length, 1, `${site}: one counted row`);
-  // Yala (row 3619): two shops 29 m apart under two brands stay two outlets; the new shop's point is not cleared for publication.
+  // Yala (row 3619): two shops 29 m apart under two brands stay two outlets; the owner cleared the new shop's point for display
+  // (2026-12-19 14:48, VERBATIM: “แสดงเลย”) although GEOCODE_LOG marks it “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”.
   const yala = byId.get('OPL-1dd6552f198862d9'), topCharoen = byId.get('OPL-5b5440264b909922');
   assert.equal(yala.cohort, 'listed');
   assert.equal(topCharoen.cohort, 'listed');
   assert.notEqual(yala.brandId, topCharoen.brandId);
-  assert.deepEqual([yala.pointWithheld, yala.latitude], ['rights', null]);
+  assert.equal(yala.pointWithheld, '');
+  assert.ok(Number.isFinite(yala.latitude) && Number.isFinite(yala.longitude));
   // Roi Et (row 3548): an approximate frontage counts and is never published as a point.
   const approx = byId.get('OPL-5de8a9f1cb2858c0');
   assert.deepEqual([approx.cohort, approx.placed, approx.pointWithheld, approx.latitude], ['listed', 'approx', 'approximate', null]);

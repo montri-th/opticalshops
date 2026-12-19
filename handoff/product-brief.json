@@ -82,15 +82,15 @@
       "rows": 4356
     },
     "files": {
-      "data/optical.json": "bcea6859c84c66fbbbc1db33928e76e683dd0ab8d45305cffc64b5137938d6b8",
+      "data/optical.json": "ea9d7a5982d9045958470b5a40bf9bb4c1c0adb25579f30ff61fcabd0274c43d",
       "data/neighborhoods.geojson": "d8263009d94283806167b53604000c8c1d2904de0388287ae46272ff9158d303",
       "data/provinces.geojson": "f1a05c9f6903fd024c8ad4e0f0892a616a44a6d74dd8e4b05df903da26fce747",
       "data/venue-buildings.geojson": "676f084b2662ff1161060713f907a9421373792f33822ac11215d7a931efc154",
       "data/brand-logos.json": "fb65d9997ac596d76f023ca183912c0e0cf758b1c2b2368a517cae84c272ed87",
       "data/venue-logos.json": "eef0ccf8d6c592fb5cfeda359a964f28d1c07ca0ac4734957e1ba6a8f3b588d0",
       "assets/brand-logos.svg": "743cf9ce448f3877eb40f39f6e0ab1de94c4009edb0c80f44310a32af5193e43",
-      "data/groups.geojson": "f0089ec8c87d02d29d8ea476b780ffda0fabb0726ed155e815748454c4d92355",
-      "data/market-gaps.json": "38f8bac473c66b37802f447d46a9fe3d6e2ade2c57abc5204ccb43f125a81caa"
+      "data/groups.geojson": "33ae5b1f25c56cb2f367b132db3e33416699a9c1279d448348b8b0c9b0ed96fe",
+      "data/market-gaps.json": "f3d43e918e213c2817aa4c039fb159d1976506e9c9a44bf14b014a029a6d7ed5"
     },
     "counts": {
       "records": 4356,
@@ -103,7 +103,6 @@
         "approx": 1
       },
       "withheldPoints": {
-        "rights": 1,
         "approximate": 1
       },
       "sites": 95,
@@ -152,8 +151,8 @@
   "openDecisions": [
     {
       "id": "rights-points",
-      "question": "Publish outlet points (266 listed ones from Google Maps place records the sources link to) or counts only?",
-      "default": "points published as in Luxury Brands, under the owner's request of 2026-12-09; since 0.2.4 a point the master's GEOCODE_LOG marks as not yet cleared for redistribution, and an approximate frontage, count but are not published",
+      "question": "Publish outlet points taken from online map place records (mostly Google Maps), or counts only?",
+      "default": "points published as in Luxury Brands, under the owner's request of 2026-12-09; the owner decided on 2026-12-19 to show the 1,284 MAPS points marked for a rights review and the one point marked as not cleared; only the approximate frontage is withheld",
       "options": [
         "keep as is",
         "drop the Google Maps points (rows keep their counts)",
@@ -164,7 +163,7 @@
         "by": "owner",
         "scope": "1,284 points GEOCODE_LOG marks “ข้อมูลเพื่อการวิจัย ทวนสิทธิ์ก่อนเผยแพร่” (Codex MAPS round)",
         "verbatimChoice": "แสดงจุดตามปกติ",
-        "stillOpen": "the one point marked “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ” (OPL-1dd6552f198862d9) stays withheld"
+        "stillOpen": "none: the one point marked “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ” (OPL-1dd6552f198862d9) is shown too (owner 2026-12-19 14:48, VERBATIM: “แสดงเลย”)"
       }
     },
     {

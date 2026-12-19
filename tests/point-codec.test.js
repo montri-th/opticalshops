@@ -33,7 +33,7 @@ test('the decoded points are the placed rows and venues, all inside Thailand', (
   assert.equal(listed.filter(r => r.latitude != null).length, data.meta.listedPlaced - withheldListed);
   for (const r of data.rows) assert.equal(r.latitude != null, Boolean(r.placed) && !r.pointWithheld, `${r.id}: a point exactly when the row is placed and not withheld`);
   // Display apart from counting (master 2026-12-19): a withheld point is counted (placed, neighbourhood, group) but never published.
-  assert.deepEqual(Object.keys(data.meta.withheldPoints).sort(), ['approximate', 'rights']);
+  assert.deepEqual(Object.keys(data.meta.withheldPoints).sort(), ['approximate'], 'the one point held for rights was cleared by the owner (2026-12-19 14:48)');
   for (const r of data.rows.filter(x => x.pointWithheld)) assert.equal(r.longitude, null, `${r.id} withheld`);
   for (const x of [...data.rows, ...data.centers]) {
     if (x.latitude == null) continue;

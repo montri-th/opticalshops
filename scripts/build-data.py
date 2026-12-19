@@ -32,7 +32,7 @@ A row has a point only by the master's own evidence or the owner's host rule:
           province — a reference point, never the shop's own position or entrance.
 A held point (geometry_status source_location_conflict_held) is never used, and no raw source coordinate stands in for
 it. Display and counting are kept apart: an approx point, and a point whose redistribution right GEOCODE_LOG says is not
-yet confirmed, still count (neighbourhood, group) but are withheld (`pointWithheld`): the published file carries no
+yet confirmed (unless the owner cleared it: OWNER_CLEARED_POINTS), still count (neighbourhood, group) but are withheld (`pointWithheld`): the published file carries no
 coordinate for them, and the group builder reads them only from the private side file --private-out, kept outside the
 repository. Otherwise a row has no point: it stays in the counts of its province and in the table, never a zero of a
 neighbourhood.
@@ -118,6 +118,11 @@ def rounded(geometry, places):
             return round(v, places)
         return [walk(x) for x in v]
     return {'type': geometry['type'], 'coordinates': walk(geometry['coordinates'])}
+
+
+# Owner 2026-12-19 14:48, VERBATIM: “แสดงเลย” — in answer to Claude's note that the Yala shop's point (sheet row 3619), which
+# GEOCODE_LOG marks “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”, was withheld and could be shown if he wished.
+OWNER_CLEARED_POINTS = {'OPL-1dd6552f198862d9': 'owner 2026-12-19 14:48 “แสดงเลย”'}
 
 
 def main():
@@ -244,6 +249,8 @@ def main():
     rights_held = set()
     if 'GEOCODE_LOG' in wb.sheetnames:
         rights_held = {text(g.get('key')) for g in table(wb, 'GEOCODE_LOG') if 'ยังไม่ยืนยันสิทธิ' in text(g.get('evidence_rights'))}
+    # Points the owner cleared for display although GEOCODE_LOG holds them (owner decisions, VERBATIM).
+    rights_held -= set(OWNER_CLEARED_POINTS)
     private_points = {}
 
     for r in stores:

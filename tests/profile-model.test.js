@@ -61,12 +61,11 @@ test('store detail states the point source without upgrading it, and the review 
   const none = rows.find(r => !r.placed);
   // Display apart from counting (master 2026-12-19): a withheld point is not published and is never read as an entrance.
   const approx = rows.find(r => r.pointWithheld === 'approximate');
-  const withheld = rows.find(r => r.pointWithheld === 'rights');
+  const withheld = {placed: 'own', pointWithheld: 'rights'};  // none in this release: the owner cleared the one held point
   assert.equal(describeGeometry(host).level, 'host');
   assert.equal(describeGeometry({placed: 'venue', latitude: 13.75, longitude: 100.5}).level, 'venue');
   assert.equal(approx.latitude, null, 'an approximate frontage point is not published');
   assert.equal(describeGeometry(approx).level, 'approx');
-  assert.equal(withheld.latitude, null, 'a point not cleared for redistribution is not published');
   assert.equal(describeGeometry(withheld).level, 'withheld');
   assert.equal(describeGeometry(own).level, 'official');
   assert.equal(describeGeometry(none).level, 'none');

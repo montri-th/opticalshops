@@ -40,7 +40,7 @@ test('the precomputed neighbourhood of every placed outlet equals point-in-polyg
     assert.equal(row.areaId, byPoint ? byPoint.properties.id : '', row.id);
     assert.equal(assignNeighborhood(row, geo), byPoint, `${row.id}: the fast path returns the same feature`);
   }
-  assert.equal(placed, 4253);
+  assert.equal(placed, 4254);
 });
 
 test('area selection preserves row identity, order and geographic evidence', () => {
