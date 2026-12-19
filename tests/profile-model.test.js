@@ -20,8 +20,8 @@ test('overview insights follow the chart model and name the area with the most b
   const o = buildOverviewInsights(rows, geojson, segments);
   const m = buildNeighborhoodChartModel(rows, geojson, segments);
   assert.equal(o.areaCount, m.areaCount);
-  assert.equal(o.totalBrands, 856);
-  assert.equal(o.ranking[0].id, 'CMN-TH-X19C4E42927', 'ราชประสงค์–ชิดลม ties วงแหวนรามอินทรา on 20 brands and holds more outlets');
+  assert.equal(o.totalBrands, 1580);
+  assert.equal(o.ranking[0].id, 'CMN-TH-0001', 'สยาม holds most brands (28) since the local shops of 19 Dec 2026');
   assert.equal(o.mostExclusive.exclusiveBrands, Math.max(...m.areas.map(a => a.exclusiveBrands)));
 });
 
@@ -31,17 +31,17 @@ test('neighbourhood profile: counts match the chart, brands split into exclusive
   assert.equal(p.brands, area.brands);
   assert.equal(p.pos, area.pos);
   assert.equal(p.exclusive.length + p.shared.length, p.brands);
-  assert.equal(p.exclusive.length, 5);
-  assert.equal(p.rank, 2);
+  assert.equal(p.exclusive.length, 6);
+  assert.equal(p.rank, 3);
   assert.deepEqual(p.venues.map(v => [v.name, v.pos]), [['แฟชั่นไอส์แลนด์', 17], ['เดอะ พรอมานาด', 1]]);
-  assert.equal(p.outsideVenues, 2, 'two outlets stand outside any venue');
+  assert.equal(p.outsideVenues, 3, 'three outlets stand outside any venue');
   assert.equal(p.venues.reduce((n, v) => n + v.pos, 0) + p.outsideVenues, p.pos);
   assert.ok(p.venues.every(v => v.name), 'no nameless venue');
   assert.equal(p.segmentMix.reduce((n, s) => n + s.pos, 0), p.pos);
   assert.equal(p.provinceCode, 'BKK');
   assert.ok(p.areaM2 > 0);
   const html = renderNeighborhood(p);
-  assert.ok(html.includes('นอกศูนย์การค้าและสถานที่อื่น 2 สาขา'));
+  assert.ok(html.includes('นอกศูนย์การค้าและสถานที่อื่น 3 สาขา'));
   assert.ok(html.includes(`https://montri-th.github.io/commercialdistrict/?at=BKK&amp;f.neighborhood=${RAMINTRA}`), 'the same neighbourhood in Commercial District');
   assert.ok(!/เฮกตาร์|hectare/i.test(html), 'area in ไร่, never hectares');
   assert.match(html, /ประมาณ [\d,]+ ไร่/);
@@ -61,12 +61,11 @@ test('store detail states the point source without upgrading it, and the review 
   const none = rows.find(r => !r.placed);
   // Display apart from counting (master 2026-12-19): a withheld point is not published and is never read as an entrance.
   const approx = rows.find(r => r.pointWithheld === 'approximate');
-  const withheld = rows.find(r => r.pointWithheld === 'rights');
+  const withheld = {placed: 'own', pointWithheld: 'rights'};  // none in this release: the owner cleared the one held point
   assert.equal(describeGeometry(host).level, 'host');
   assert.equal(describeGeometry({placed: 'venue', latitude: 13.75, longitude: 100.5}).level, 'venue');
   assert.equal(approx.latitude, null, 'an approximate frontage point is not published');
   assert.equal(describeGeometry(approx).level, 'approx');
-  assert.equal(withheld.latitude, null, 'a point not cleared for redistribution is not published');
   assert.equal(describeGeometry(withheld).level, 'withheld');
   assert.equal(describeGeometry(own).level, 'official');
   assert.equal(describeGeometry(none).level, 'none');
@@ -99,7 +98,7 @@ test('area model carries EVID-05 states for every published neighbourhood and co
   assert.equal(m.areas.length, geojson.features.length);
   for (const a of m.areas) assert.ok(['measured', 'measured_zero'].includes(a.state));
   assert.equal(m.zeroCount, 0, 'every published neighbourhood holds a listed outlet');
-  assert.equal(m.classes.max, 20);
+  assert.equal(m.classes.max, 28);
   const phuket = buildAreaModel(filterRows(data.rows, {province: 'Phuket'}), geojson);
   assert.ok(phuket.zeroCount > 300, 'outside Phuket the neighbourhoods read a measured zero');
   for (const a of phuket.areas.filter(x => x.state === 'measured')) assert.ok(a.brands > 0);

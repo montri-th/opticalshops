@@ -12,12 +12,12 @@ const fixture = (id, name, extra = {}) => ({id, name, spriteId: `logo-${id}`, so
   sourceSHA256: 'a'.repeat(64), mime: 'image/svg+xml', width: 320, height: 160, ...extra});
 beforeEach(() => configureBrandLogos(catalog, rows));
 
-test('57 approved logos cover 2,706 of 3,590 listed outlets; independent shops show their names', () => {
+test('57 approved logos cover 2,655 of 4,258 listed outlets; independent shops show their names', () => {
   const before = JSON.stringify(rows);
   const coverage = configureBrandLogos(catalog, rows);
-  assert.equal(coverage.totalRows, 3590);
-  assert.equal(coverage.matchedRows, 2706);
-  assert.equal(coverage.totalBrands, 856);
+  assert.equal(coverage.totalRows, 4258);
+  assert.equal(coverage.matchedRows, 2655);
+  assert.equal(coverage.totalBrands, 1580);
   assert.equal(coverage.catalogBrands, 57);
   assert.equal(coverage.matchedIdentities, 57);
   assert.deepEqual(coverage.invalidCatalog, [], 'every catalog record passes the registry rules');
@@ -25,8 +25,8 @@ test('57 approved logos cover 2,706 of 3,590 listed outlets; independent shops s
   assert.equal(coverage.complete, false, 'most brands are independent shops with no logo in the research master');
   // Chains, boutiques and sunglass brands carry logos; the association register and the manufacturer lists carry none.
   const bySegment = segment => { const r = rows.filter(x => x.segment === segment); return [r.filter(x => getBrandLogo(x.brand)).length, r.length]; };
-  assert.deepEqual(bySegment('optical_network'), [2573, 2576]);
-  assert.deepEqual(bySegment('specialist_boutique'), [40, 44], 'OLENS (contact lenses) carries no logo in the master');
+  assert.deepEqual(bySegment('optical_network'), [2526, 2529]);
+  assert.deepEqual(bySegment('specialist_boutique'), [36, 40], 'OLENS (contact lenses) carries no logo in the master');
   assert.deepEqual(bySegment('sunglasses_fashion'), [53, 53]);
   assert.deepEqual(bySegment('independent_discovered'), [0, 310]);
   for (const brand of catalog.brands) assert.equal(getBrandLogo(brand.name)?.id, brand.id);

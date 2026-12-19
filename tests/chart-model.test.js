@@ -14,12 +14,12 @@ const idOf = r => assignNeighborhood(r, geo)?.properties.id;
 
 test('ranking uses distinct brands and conserves the selected outlet scope', () => {
   const m = buildNeighborhoodChartModel(rows, geo, segments);
-  assert.equal(m.totalPos, 3590);
-  assert.equal(m.totalBrands, 856);
-  assert.equal(m.areaCount, 354);
-  assert.deepEqual(m.areas.slice(0, 3).map(a => [a.id, a.brands, a.pos]), [['CMN-TH-X19C4E42927', 20, 28], [RAMINTRA, 20, 20], ['CMN-TH-0001', 18, 22]]);
-  assert.equal(m.assignedPos, 904);
-  assert.equal(m.outsidePos, 2686, 'outlets outside every registry neighbourhood and outlets without a point');
+  assert.equal(m.totalPos, 4258);
+  assert.equal(m.totalBrands, 1580);
+  assert.equal(m.areaCount, 391);
+  assert.deepEqual(m.areas.slice(0, 3).map(a => [a.id, a.brands, a.pos]), [['CMN-TH-0001', 28, 32], ['CMN-TH-X19C4E42927', 21, 29], [RAMINTRA, 21, 21]]);
+  assert.equal(m.assignedPos, 1228);
+  assert.equal(m.outsidePos, 3030, 'outlets outside every registry neighbourhood and outlets without a point');
   assert.equal(m.assignedPos + m.outsidePos, m.totalPos);
   for (const a of m.areas) assert.equal(a.exclusiveBrands + a.sharedBrands, a.brands);
 });
@@ -41,17 +41,17 @@ test('exclusive/shared reads every assigned neighbourhood, including those outsi
   const top = m.areas[0], rest = m.areas.slice(1);
   const shared = top.brandNames.filter(b => rest.some(a => a.brandNames.includes(b))).length;
   assert.equal(top.sharedBrands, shared);
-  assert.equal(top.exclusiveBrands, 5);
-  assert.equal(top.sharedBrands, 15);
+  assert.equal(top.exclusiveBrands, 11);
+  assert.equal(top.sharedBrands, 17);
   const display = neighborhoodMatrix(m, {areaLimit: 1, segmentLimit: 2});
-  assert.equal(display.areas[0].exclusiveBrands, 5);
+  assert.equal(display.areas[0].exclusiveBrands, 11);
 });
 
 test('matrix cells are complete for the shown rows and columns; zero means no listed outlet in that cell', () => {
   const m = buildNeighborhoodChartModel(rows, geo, segments), matrix = neighborhoodMatrix(m, {areaLimit: 12, segmentLimit: 6});
   assert.equal(matrix.areas.length, 12);
   assert.equal(matrix.cells.length, matrix.areas.length * matrix.segments.length);
-  assert.equal(matrix.maxBrands, 11);
+  assert.equal(matrix.maxBrands, 16);
   assert.ok(matrix.cells.some(c => c.brands === 0 && c.pos === 0));
   for (const cell of matrix.cells) {
     const members = rows.filter(r => idOf(r) === cell.areaId && r.segment === cell.segmentId);

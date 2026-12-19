@@ -1,3 +1,21 @@
+# Verification record — release 0.2.5 (2026-12-19)
+
+Dataset: the research master after Codex's MAPS round (change log YCL-20261219-OPT-MAPS-01 to 23; export 14:35 +07:00, SHA-256 `7fa7de0b…aac27c1`, 4,356 rows; the export of 14:05 had the same 02_STORES cell for cell, so the round had settled). 4,258 listed, 98 review (same site 97 · historical 1), 1,580 brands, 95 physical sites (192 rows); groups rebuilt with rule `opc-2026-12-18` and the private side file: 1,183 groups (venue 332 · market 828 · roadside 23), 2,125 counted members, 145 markets without an optical shop. The 1,284 points GEOCODE_LOG marks “ทวนสิทธิ์ก่อนเผยแพร่” are shown (owner, 19 Dec 2026: “แสดงจุดตามปกติ”), and so is the Yala point marked “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ” (owner 14:48: “แสดงเลย”); only the approximate frontage stays withheld.
+
+## The rows the request of 12:27 names (script on the release files)
+
+All as in 0.2.4: 2523 counted, 3079 `same_site` (now both in the roadside group ริมถนน เมืองระยอง, 3 shops); 2531 counted, 3076 `same_site` (Cha-am market group, 2 shops); 2632 and 2741 counted with `identity`; 3550, 3140 and 3548 in ตลาดสดทุ่งเจริญ (6 shops), 3548 withheld; 3619 now shown (owner 14:48) and Top Charoen Yala two members of ตลาดเช้ารถไฟยะลา (3 shops).
+
+## Automated (unit)
+
+`npm test` — **184/184 passed** (Node 22); fixtures take this release's counts.
+
+## Rendered harness (local, Playwright + Chromium in the container)
+
+- ร้านที่ in Thai: ทั้งหมด 1,183 groups, first finding 48% (1,356 of 2,829); ในศูนย์การค้า 332 groups; นอกศูนย์การค้า 851 groups; no coordinate on screen; no page error; the decoded file holds 4,253 points for 4,356 rows and 360 venues (4,254 after the owner cleared the Yala point; checked again below).
+- English sweep of 36 views (every roadside group, the venue and market groups, a store, the ย่าน lens, the table, the comparison): `missing` empty in every view, no coordinate on screen.
+- Phone 393 × 740, English dark: the first finding at the bottom, `missing` empty.
+
 # Verification record — release 0.2.4 (2026-12-19)
 
 Dataset: the Optical shops research master as Codex corrected and checked it on 19 Dec 2026 (change log YCL-20261219-OPT-QA-01 to 18; export 12:25 +07:00, SHA-256 `e6db689a…b73a69c`, 3,618 rows with the Yala shop on sheet row 3619, asOf 2026-10-25). Count rule of the master's 00_README (2026-12-19) and of the request of 12:27: one count per physical site, a dedup status alone never removes a row. 3,590 listed, 28 review (same site 26 · no province 1 · historical 1), 856 brands; groups rebuilt with rule `opc-2026-12-18` and the private side file of withheld points: 990 groups (venue 332 · market 655 · roadside 3), 1,576 counted members, 171 markets without an optical shop.
@@ -12,6 +30,15 @@ Dataset: the Optical shops research master as Codex corrected and checked it on 
 | 3550, 3140 | `OPL-a5ababe16de6e517`, `OPL-d82de7ff4a1ba233` | ซินแซการแว่น สาขา 1 and 2 (two brand ids, 447 m apart): both counted; 3140's point, in another province in 0.2.3, now lies in Roi Et; both in the market group ตลาดสดทุ่งเจริญ (6 shops, 5 operators) |
 | 3548 | `OPL-5de8a9f1cb2858c0` | แว่นตาพลาญชัย, approximate frontage (±25 m): counted, `placed: approx`, in the same Roi Et group, no published point |
 | 3619 | `OPL-1dd6552f198862d9` | ห้างศรีศิลป์การแว่น ยะลา: counted, its point withheld (GEOCODE_LOG: rights not confirmed), a member of the market group ตลาดเช้ารถไฟยะลา (3 shops) with Top Charoen Yala `OPL-5b5440264b909922` 29 m away under another brand — two outlets, not merged |
+
+## Live checks (2026-12-19 ~13:10, Chrome on macOS)
+
+- GitHub Pages deployed the merge of #14 (`21cda01`); `npm run verify:live` with the manifest rebuilt at `21cda01` (230 files): **194 ok, 0 failed**.
+- citymeter-pages-deploy run 50452224417 (workflow dispatch, `publish=true`): **150 / 150 live checks passed**; the demo family check (site and live) lists opticalshops at `21cda01`, citymeter-shell 0.7.5, key OK.
+- The live `data/optical.json`: 3,618 records, 3,590 listed, 28 review, 856 brands, 26 sites, withheld points approximate 1 · rights 1, master export `e6db689a929a…`; no `latitude`/`longitude`/`lat`/`lon` field and no `coordinateSource`; the two withheld rows carry no coordinate key.
+- Thai: 990 groups; the first finding 51% (870 of 1,694), first view ตลาดสวนพลู (6); 171 markets without an optical shop; ในศูนย์การค้า 1,246 outlets in 332 venues (97 brands, Fashion Island 17), 552 likely in a mall without a venue id.
+- Store cards: the Yala shop in English (“Has a point for counting, not shown on the map · The right to publish this point is not yet confirmed”), the Roi Et shop in Thai (“ตำแหน่งแนวหน้าร้านโดยประมาณ … ไม่แสดงเป็นจุดหรือทางเข้าบนแผนที่”); `missing` empty.
+- Phone 393 × 740 in English (same-origin frame): the first finding at the bottom, no horizontal scroll, `missing` empty; no coordinate on screen in any view; the owner's theme stayed auto.
 
 ## Automated (unit)
 
