@@ -14,7 +14,7 @@
  * subset, js/navigation.js PICTOGRAM_CONTRACT) so labels can stay one word; the
  * text is the meaning, the pictogram is decorative.
  */
-import {SEGMENTS, SEGMENT_SHORT, hasPoint, provinceByName} from './model.js';
+import {SEGMENTS, SEGMENT_SHORT, districtLabel, hasPoint, provinceByName} from './model.js';
 import {brandLogoMarkup, getBrandLogo} from './brand-logos.js';
 import {venueLogoMarkup, getVenueLogo} from './venue-logos.js';
 
@@ -211,7 +211,7 @@ export function renderStore(d) {
   const r = d.row;
   const logo = getBrandLogo(r.brand);
   const others = d.presence.stores.filter(s => s.id !== r.id);
-  const where = [r.district ? `อ.${r.district.replace(/^อ(?:ำเภอ|\.)\s*/, '')}` : '', provinceTh(r.province)].filter(Boolean).join(' · ');
+  const where = [districtLabel(r), provinceTh(r.province)].filter(Boolean).join(' · ');
   return `<section class="detail-head store">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
       ${logo ? brandLogoMarkup(r.brand, {className: 'detail-logo', decorative: false}) : ''}
