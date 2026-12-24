@@ -41,7 +41,7 @@ const PHONE_IN_TEXT = new RegExp([...FORMS, '(?<![0-9A-Za-z./_-])0[689]\\d{8}(?!
   '(?:โทร(?:ศัพท์)?|เบอร์(?:โทร)?|สายด่วน|[Tt][Ee][Ll](?:ephone)?|[Pp]hone|PHONE|[Mm]obile|MOBILE|[Hh]otline)\\s*[.:]*\\s*\\(?(?:\\+?66|0)[\\d\\s().-]{6,14}\\d(?!\\d)'].join('|'));
 const PHONE_AT_END = new RegExp(`${EDGE}(?:0[2-9]\\d{7,8}|66[2-9]\\d{7,8})(?=/?$|\\.[A-Za-z]{2,5}$)`);
 const PHONE_FIELD = /(?:^|[?&#;])(?:tel|telephone|phone|mobile|msisdn|call|whatsapp|wa)[A-Za-z_]*=\+?[\d\s().-]{6,}/i;
-const EMAIL = /[\w.+-]+@(?![1-4](?:\.\d)?x[._-])[\w-]+\.[\w.-]+/;           // logo@2x.png is a size, not an address
+const EMAIL = /[\w.+-]+@(?![1-4](?:\.\d)?x[._-])(?:[\w-]+\.)+[A-Za-z]{2,}/;   // logo@2x.png is a size and package@5.6.2 a version
 const LINE_HOST = /(^|\.)(line\.me|lin\.ee|line\.naver\.jp)$/, LINE_IN_TEXT = /(?:line\.me|lin\.ee)\//i;
 const LINE_NAME = /(?:(?<![A-Za-z])line(?:\s*(?:id|oa|official))?|ไลน์)\s*[:：]?\s*@[A-Za-z0-9._-]{3,}/i;
 const HANDLE = /\/@(?!-?\d+\.\d+,)[^/?#]+/;
@@ -49,7 +49,7 @@ const LINK_IN_TEXT = /https?:\/\/[^\s"'<>\\)\]}|`]+/g;
 const TIME = /^\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d\S*)?$/, TOKEN = /^(?=.*[A-Za-z_])[A-Za-z0-9_.:/#+-]+$/;
 const REASONS = ['telephone', 'email', 'line_id', 'account_handle'];
 // Built from pieces, so that this file does not hold the words it looks for.
-const SERVICE = new RegExp('lando' + 'meter\\.com/api', 'i');
+const SERVICE = new RegExp('lando' + 'meter\\.com/api|github\\.com/(?!montri-th/)[\\w.-]+/lando' + 'meter(?=[/?#])', 'i');
 const INTERNAL = new RegExp(['city' + 'meter-pages-deploy', 'sso-city' + 'meter', 'yo' + 'lk'].join('|'), 'i');
 const NAME = new RegExp('mon' + 'tri(?!-th)', 'i');
 const QUOTED = new RegExp('VERB' + 'ATIM');
@@ -80,7 +80,7 @@ export function contactIn(link) {
 export function contactText(value) {
   if (TIME.test(value) || (TOKEN.test(value) && !LINE_IN_TEXT.test(value))) return '';
   const plain = decoded(value.replace(LINK_IN_TEXT, ' '));
-  return PHONE_IN_TEXT.test(plain) ? 'telephone' : EMAIL.test(plain) ? 'email' : LINE_IN_TEXT.test(plain) || LINE_NAME.test(plain) ? 'line_id' : '';
+  return PHONE_IN_TEXT.test(plain) ? 'telephone' : plain.includes('@') && EMAIL.test(plain) ? 'email' : LINE_IN_TEXT.test(plain) || LINE_NAME.test(plain) ? 'line_id' : '';
 }
 
 function walk(dir, out = []) {
@@ -122,7 +122,7 @@ test('no published file carries a telephone number, an e-mail address, a LINE ac
     }
     for (const [i, line] of wordsOf(r, p).split('\n').entries()) {
       if (!worth(line)) continue;
-      const plain = decoded(line.replace(LINK_IN_TEXT, ' ')), why = PHONE_IN_TEXT.test(plain) ? 'telephone' : EMAIL.test(plain) && !/[\w-]@\d+(?:\.\d+)+/.test(plain) ? 'email' : LINE_IN_TEXT.test(plain) || LINE_NAME.test(plain) ? 'line_id'
+      const plain = decoded(line.replace(LINK_IN_TEXT, ' ')), why = PHONE_IN_TEXT.test(plain) ? 'telephone' : EMAIL.test(plain) ? 'email' : LINE_IN_TEXT.test(plain) || LINE_NAME.test(plain) ? 'line_id'
         : (line.match(LINK_IN_TEXT) || []).filter(link => !/unpkg\.com\/|\$\{/.test(link)).map(contactIn).find(Boolean);
       if (why && !excepted(r, 'contact')) found.push(`${r}:${i + 1}: ${why}`);
     }
@@ -188,6 +188,6 @@ test('the patterns catch the Thai telephone forms, encoded ones too, and pass id
   assert.equal(contactIn(`https://page.line${'.me'}/abc`), 'line_id');
   assert.equal(contactIn(`https://example.org/share?u=https%3A%2F%2Flin${'.ee'}%2Fabc`), 'line_id');
   assert.equal(contactIn(`https://example.org/${at}someone/video/1`), 'account_handle');
-  for (const ok of [`https://example.org/newsdetail/00${d(8, '5')}`, `https://maps.example.org/place/x/${at}13.7563,100.5018,17z`, `https://example.org/img/logo${at}2x.png`, 'https://example.org/branch/12']) assert.equal(contactIn(ok), '', ok);
+  for (const ok of [`https://example.org/newsdetail/00${d(8, '5')}`, `https://maps.example.org/place/x/${at}13.7563,100.5018,17z`, `https://example.org/img/logo${at}2x.png`, `https://example.org/npm/map-library${at}5.6.2/dist/map.js`, 'https://example.org/branch/12']) assert.equal(contactIn(ok), '', ok);
   for (const ok of ['2026-12-14T07:24:57.012345678+00:00', '0001-4000-8000-0000', 'SC-000256', '13.86080, 100.70917', 'ห้อง 012345678 ชั้น 2', '806ea784cfe90ba335bed1f6bff202776bfa69e167f7c7bd265c4054cd798693', '65,627,487 คน']) assert.equal(contactText(ok), '', ok);
 });

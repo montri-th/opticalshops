@@ -6,7 +6,7 @@
   ],
   "countsIn": {"file": "data/optical.json", "key": "meta"},
   "stamps": [
-    {"file": "data/groups.geojson", "at": "metadata.inputs.optical", "of": "data/optical.json"},
-    {"file": "data/market-gaps.json", "at": "meta.inputs.optical", "of": "data/optical.json"}
+    {"file": "data/groups.geojson", "at": "metadata.inputs.optical.sha256", "of": "data/optical.json"},
+    {"file": "data/market-gaps.json", "at": "meta.inputs.optical.sha256", "of": "data/optical.json"}
   ]
 }
