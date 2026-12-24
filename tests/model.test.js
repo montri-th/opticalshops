@@ -86,8 +86,8 @@ test('one count per physical site; a dedup status alone never removes a row (mas
   for (const r of data.rows) if (r.site) sites.set(r.site, [...(sites.get(r.site) || []), r]);
   assert.equal(sites.size, data.meta.sites);
   for (const [site, rs] of sites) assert.equal(rs.filter(r => r.cohort === 'listed').length, 1, `${site}: one counted row`);
-  // Yala (row 3619): two shops 29 m apart under two brands stay two outlets; the owner cleared the new shop's point for display
-  // (2026-12-19 14:48, VERBATIM: “แสดงเลย”) although GEOCODE_LOG marks it “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”.
+  // Yala (row 3619): two shops 29 m apart under two brands stay two outlets; the new shop's point is shown at the owner's
+  // request (2026-12-19) although GEOCODE_LOG marks it “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”.
   const yala = byId.get('OPL-1dd6552f198862d9'), topCharoen = byId.get('OPL-5b5440264b909922');
   assert.equal(yala.cohort, 'listed');
   assert.equal(topCharoen.cohort, 'listed');

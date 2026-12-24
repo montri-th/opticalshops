@@ -14,6 +14,7 @@ Luxury Brands sprite format), data/brand-logos.json (the registry js/brand-logos
 assets/brand-logos-manifest.json (hashes and counts). Backing: an opaque image keeps the colour of its own corners
 (white → #FFFFFF, near black → #182327); a transparent mark sits on the LDS surface-soft stone #E5E9E6 unless the master
 says it is drawn for a dark surface (logo_notes “พื้น dark”) → #182327. No recolouring, cropping or tracing.
+A source page whose own address carries a contact detail is named by its site (scripts/publication_filter.py).
 Collecting a file is not a trademark licence.
 """
 import argparse, base64, hashlib, io, json, re, sys
@@ -23,6 +24,9 @@ from xml.etree import ElementTree as ET
 
 import openpyxl
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from publication_filter import clean  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SOFT, WHITE, DARK = '#E5E9E6', '#FFFFFF', '#182327'
@@ -140,7 +144,7 @@ def main():
             'registry': 'CityMETER Optical Shops Thailand — Research Master, tab 01_BRANDS (logo_sha256, logo_notes brand_primary)',
             'transformation': f'Original approved logo bytes embedded unchanged as an SVG image data URI on a backing plate: {counts[SOFT]} on LDS surface-soft stone {SOFT}, {counts[WHITE]} on white {WHITE} (opaque white sources), {counts[DARK]} on dark {DARK}. No recolouring, inversion, cropping or tracing.',
             'rights': 'Brand marks remain the property of their owners. Identification in this owner-requested demo does not imply endorsement or a trademark licence.'}
-    json.dump({'meta': meta, 'brands': brands}, open(ROOT / 'data/brand-logos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(clean({'meta': meta, 'brands': brands}, 'data/brand-logos.json'), open(ROOT / 'data/brand-logos.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     manifest = {'version': meta['version'], 'createdOn': a.read_on, 'count': len(brands),
                 'publicationBasis': {'kind': 'user_requested_brand_identity_display',
                                      'scope': 'Identify brands in the owner-requested public CityMETER Optical Shops demo: pins, lists and details.',
@@ -149,7 +153,7 @@ def main():
                 'outputs': [{'path': 'assets/brand-logos.svg', 'sha256': sprite_sha, 'bytes': len(sprite.encode())}],
                 'inputs': [{'id': x['id'], 'sha256': x['sourceSHA256'], 'bytes': x['bytes'], 'mime': x['mime'], **({'assetURL': withheld[x['id']], 'assetURLInRegistry': False} if x['id'] in withheld else {})} for x in brands],
                 'skipped': skipped}
-    json.dump(manifest, open(ROOT / 'assets/brand-logos-manifest.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    json.dump(clean(manifest, 'assets/brand-logos-manifest.json'), open(ROOT / 'assets/brand-logos-manifest.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print(json.dumps({'logos': len(brands), 'skipped': skipped, 'backing': counts, 'spriteBytes': len(sprite.encode())}, ensure_ascii=False))
 
 

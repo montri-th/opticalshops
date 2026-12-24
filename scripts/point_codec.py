@@ -1,8 +1,7 @@
 """CityMETER · Optical Shops — `opc-points/1`: the outlet and venue points of data/optical.json, packed.
 
-Owner 2026-12-18 16:24 (VERBATIM, part): “… หน้าเวบไว้ควรแสดง coordinate lat ln และป้องกันการ scrape ข้อมูล” — read as:
-the page shows no coordinates and the data should be hard to scrape; on the follow-up question the owner chose
-“เข้ารหัสไฟล์ข้อมูล” (encode the data file; the pins stay where they are).
+At the owner's request (2026-12-18): the page shows no coordinates and the data is hard to scrape — the data file is
+encoded, the pins stay where they are.
 
 So the published file carries no `latitude`/`longitude` fields: `data['points']` holds every row's point, then every
 venue's, as base64 of zigzag varint deltas (1e-6 degree) from a fixed origin, XORed with a keystream seeded by the file's

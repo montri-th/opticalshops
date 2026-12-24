@@ -52,9 +52,9 @@ import {configureVenueLogos} from './venue-logos.js';
 import {rampLegendHTML} from './scales.js';
 import {registerDataNames} from './lang.js';
 import {installNeighborhoodLayers, installNeighborhoodLabels, installAreaLabels, buildAreaModel, featureBounds, GROUP_CREDIT, SHOPS_FIRST} from './map-layers.js';
-import {installProvinceLayers, buildProvinceModel, provinceBounds, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
+import {installProvinceLayers, buildProvinceModel, provinceRanking, provinceBounds, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
 import {buildOverviewInsights, buildNeighborhoodProfile, buildStoreDetail, buildVenueProfile, describeStatus, rankVenues} from './profile-model.js';
-import {renderOverview, renderNeighborhood, renderVenue, renderStore, renderFilterChips, statusPill, link, esc, num, setPanelUnit} from './panel.js';
+import {renderOverview, renderNeighborhood, renderVenue, renderStore, renderFilterChips, statusPill, sourceLink, esc, num, setPanelUnit} from './panel.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
 import {installMassing, outerRings} from './massing.js';
 import {presetFor, applyPreset, fitPitched, framePoint} from './camera.js';
@@ -182,6 +182,8 @@ function update({fit = false} = {}) {
   state.rows = state.focusIds.length ? filterAreaRows(state.baseRows, state.neighborhoods, new Set(state.focusIds)) : state.baseRows;
   state.page = 0;
   state.areaModel = buildAreaModel(state.scopeRows, state.neighborhoods, {metric: areaMetric()});
+  // The panel's province list and the legend read the model of the filters just chosen, not of the last map update.
+  state.provinceModel = provinceModelNow();
   const s = summarize(state.rows, state.data.centers);
 
   // Keep the panel honest: drop a store/venue that left the filtered scope.
@@ -299,12 +301,12 @@ function renderPanel(summary = summarize(state.rows, state.data.centers)) {
     const insight = topInsight(focusMode() === 'explicit' ? state.rows : state.baseRows, {explicit: focusMode() === 'explicit'});
     const gaps = $('where').value === 'mall' ? [] : gapsInScope(state.gaps, {provinceCode: selectedProvinceCode()});
     html = renderGroupOverview({insight, summary: summarize(state.baseRows, state.data.centers), focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', builtOn: state.groups?.metadata?.builtOn || '', gaps, gapTotal: gaps.length,
-      provinces: $('province').value ? [] : (state.provinceModel?.provinces || buildProvinceModelSafe()).filter(p => p.brands > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos)});
+      provinces: listedProvinces()});
     renderMapAha(insight);
   } else if (!html) {
     const insight = summarizeAreaInsight(focusMode() === 'explicit' ? state.rows : state.baseRows, state.neighborhoods);
     const overview = buildOverviewInsights(state.baseRows, state.neighborhoods, SEGMENT_LIST);
-    html = renderOverview({insight, overview, summary, focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', venues: overview.areaCount ? [] : rankVenues(state.rows, state.data.centers), view3d: state.view3d, provinces: $('province').value ? [] : (state.provinceModel?.provinces || buildProvinceModelSafe()).filter(p => p.brands > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos)});
+    html = renderOverview({insight, overview, summary, focusMode: focusMode(), areaModel: state.areaModel, asOf: state.data.meta?.asOf || '', venues: overview.areaCount ? [] : rankVenues(state.rows, state.data.centers), view3d: state.view3d, provinces: listedProvinces()});
     renderMapAha(insight);
   } else {
     $('map-aha').hidden = true;
@@ -665,7 +667,7 @@ function renderTable() {
       <td>${area ? esc(area.properties.name) : `<span class="hint">${hasPoint(r) ? (state.lens === 'group' ? 'ไม่อยู่ในกลุ่ม' : 'นอกย่าน') : 'ไม่มีพิกัด'}</span>`}</td>
       <td>${statusPill(describeStatus(r))}</td>
       <td><small>${esc(PLACES[r.place] || '')}${hasPoint(r) ? '' : ' · ไม่มีหมุด'}</small></td>
-      <td class="links">${link(r.source, 'รายการ')}${link(r.statusSource, 'สถานะ')}</td></tr>`;
+      <td class="links">${sourceLink(r, 'source', 'รายการ', {brief: true})}${sourceLink(r, 'statusSource', 'สถานะ', {brief: true})}</td></tr>`;
   }).join('') || '<tr><td colspan="6">ไม่พบสาขาตามตัวกรอง</td></tr>';
   $('page-label').textContent = state.rows.length ? `${num(start + 1)}–${num(Math.min(start + pageSize, state.rows.length))} / ${num(state.rows.length)}` : '0 สาขา';
   $('prev-page').disabled = state.page === 0;
@@ -743,9 +745,12 @@ function fitMap({instant = false} = {}) {
 /** Rows for the province frames: the current filters WITHOUT the province filter, so every frame keeps its own count. */
 const provinceScopeRows = () => filterRows(state.data.rows, {...values(), province: '', neighborhoodIds: null});
 const selectedProvinceCode = () => provinceByName($('province').value)?.code || '';
-function buildProvinceModelSafe() {
-  try { return state.provinces?.features?.length ? buildProvinceModel(provinceScopeRows(), state.provinces).provinces : []; } catch { return []; }
+/** The province frames under the filters as they stand now (null without the outlines); `update` calls it before the panel is drawn. */
+function provinceModelNow() {
+  try { return state.provinces?.features?.length ? buildProvinceModel(provinceScopeRows(), state.provinces) : null; } catch { return null; }
 }
+/** The panel's province list: none while a province is chosen. */
+const listedProvinces = () => ($('province').value ? [] : provinceRanking(state.provinceModel));
 
 function updateSpatialLayers() {
   if (!state.loaded) return;

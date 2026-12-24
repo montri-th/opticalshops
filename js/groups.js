@@ -1,6 +1,6 @@
 /**
  * กลุ่มร้านแว่น (optical-shop groups) — the second way this page divides optical shops, beside the central
- * neighbourhood registry (owner 2026-12-18 14:47: “… ลองดูว่าเราสามารถจัดเป็นกลุ่มร้านแว่นอีกรูปแบบนึงได้อย่างไรจึงเหมาะสม …”).
+ * neighbourhood registry (at the owner's request, 2026-12-18: clusters of optical shops, to choose a site by).
  *
  * The groups are built from the shops' own points and ids (scripts/build-groups.py, data/groups.geojson, DATA_METHOD.md
  * §10), never drawn by hand and never joined by name:
@@ -68,8 +68,8 @@ export function useLens(rows = [], lens) {
 const kindOfRow = (row, byId) => byId.get(row.groupId)?.properties?.kind || '';
 
 /**
- * ร้านที่ — where a shop is, for the choice ทั้งหมด · ในศูนย์การค้า · นอกศูนย์การค้า (owner 2026-12-18 16:24, VERBATIM:
- * “ควรให้เลือกดูร้านแว่น หรือ กลุ่มร้านแว่น แบบเฉพาะนอกศูนย์การค้า, เฉพาะในศูนย์การค้า หรือดูรวใกันได้ด้วย”).
+ * ร้านที่ — where a shop is, for the choice ทั้งหมด · ในศูนย์การค้า · นอกศูนย์การค้า (at the owner's
+ * request, 2026-12-18: shops and groups outside malls, in malls, or together).
  *   mall     its venue id ties it to a mall or large store (a venue group, or a venue that is not a market), or it is
  *            likely inside one without an id yet (metadata.likelyVenue)
  *   outside  every other shop: by a market, on a road, a street shop, or a listed address with no point yet

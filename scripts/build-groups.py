@@ -7,8 +7,8 @@
         --pharmacy <montri-th/pharmacy checkout> --company <montri-th/company checkout> \
         [--private-points <side file of scripts/build-data.py --private-out>] [--out data]
 
-Owner 2026-12-18 14:47, VERBATIM (part): “ผมชอบประเด็นนี้ที่พี่แนะนำ "สาเหตุหลักน่าจะเป็นตลาดและใจกลางเมือง มากกว่าตัวคู่แข่ง …"
-ลองดูว่าเราสามารถจัดเป็นกลุ่มร้านแว่นอีกรูปแบบนึงได้อย่างไรจึงเหมาะสม เมื่อข้อมูลพร้อมแล้วพี่ลงมือปรับ demo web เลย …”
+At the owner's request (2026-12-18): optical shops are divided into clusters of their own, beside the registry
+neighbourhoods; markets and town centres explain a cluster better than the competitor next door.
 
 Rules (rule_version opc-2026-12-18; DATA_METHOD.md §10). Every row belongs to at most one group; joins are by id; a name is
 only a label:

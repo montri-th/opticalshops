@@ -5,15 +5,15 @@
         --commercialdistrict <montri-th/commercialdistrict checkout> --shoppingcenter <montri-th/shoppingcenter checkout> \
         --luxury <montri-th/luxurybrands checkout> --read-on YYYY-MM-DD [--out data]
 
-Owner 2026-12-09 16:34, VERBATIM: “จากที่เราทำ demo ของ CityMETER: Luxury brands มาแล้ว … ขอให้ทำแบบเดียวกันให้กับ
-CityMETER: Optical shops แล้ว publish ที่ https://github.com/montri-th/opticalshops และ https://citymeter.pages.dev/opticalshops
-ข้อมูลของ Optical shops ใช้ที่ [ลิงก์ชีตวิจัยตัดออกในรุ่น 0.1.7]”
+At the owner's request (2026-12-09): a demo of optical shops built the same way as CityMETER · Luxury Brands.
 
 The master (CityMETER Optical Shops Thailand — Research Master, registry research.TH.optical) stays outside the repository:
-only the fields the page reads are published (no telephone numbers, no street addresses). Every count follows the
-master's counting rule of 2026-12-19 (00_README วิธีนับร้าน, VERBATIM: “ใช้ physical_site_id ก่อน outlet_id เมื่อซ้ำให้เลือก
-แถวหลักของสถานที่เดียว ห้ามรวมเพราะชื่อหรือจุดอาคารเดียวกัน ห้ามใช้จุดโครงการหรือจุดประมาณเป็นทางเข้า”) and the request of
-2026-12-19 12:27 (VERBATIM: “นับ physical_site_id ที่ไม่ว่างครั้งเดียว มิฉะนั้นใช้ outlet_id อย่าตัดตาม BD อย่างเดียว”):
+only the fields the page reads are published (no telephone numbers, no street addresses). What is about to be written
+passes scripts/publication_filter.py: a link whose own text carries a contact detail is withheld (`sourceSite`,
+`sourceWithheld`), and no address of a CityMETER service is written, only the name of that source. Every count follows the
+master's counting rule of 2026-12-19 (00_README วิธีนับร้าน: physical_site_id before outlet_id; one main row for a place
+that repeats; never merged because a name or a building's point is the same) and the owner's request of the same day
+(a physical_site_id counts once, else the outlet_id; a dedup_status alone removes no row):
 one count per physical site — physical_site_id when the master gives one, else outlet_id — at the site's primary row
 (the one row of the site with dedup_status source_listing_retained), with a named province, still in its source's
 current listing (operating_status is not historical_current_status_unresolved, nor closed). That is the cohort
@@ -21,13 +21,13 @@ current listing (operating_status is not historical_current_status_unresolved, n
 The other rows stay in the file as the cohort `review` (review: same_site · no_province · historical · closed) and are
 never added to the default count.
 
-A row has a point only by the master's own evidence or the owner's host rule:
+A row has a point only by the master's own evidence or the demo family's host rule:
   own     the source's own published point (geometry_status source_point_not_field_verified);
   host    the host complex point the master records (geometry_status host_context_only) — not a shopfront;
   approx  an approximate frontage reference (geometry_status approximate_frontage_reference) — it places the row in its
           neighbourhood and group, and is never drawn and never an entrance;
-  venue   owner 2026-11-29 01:29 (MCP_SPATIAL_POLICY demo_host_venue_link_owner_approval_20261129, VERBATIM: “ใช้ได้ อนุญาต
-          …”): the point of the CityMETER retail venue (01_VENUES, the Shopping Center demo's data/venues.json) the
+  venue   the demo family's host rule of 2026-11-29, at the owner's request (MCP_SPATIAL_POLICY
+          demo_host_venue_link_owner_approval_20261129): the point of the CityMETER retail venue (01_VENUES, the Shopping Center demo's data/venues.json) the
           official branch listing names, when the master confirms the located-in link and the venue lies in the row's
           province — a reference point, never the shop's own position or entrance.
 A held point (geometry_status source_location_conflict_held) is never used, and no raw source coordinate stands in for
@@ -53,6 +53,7 @@ from shapely.geometry import Point, shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import point_codec  # noqa: E402
+from publication_filter import clean  # noqa: E402
 from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -120,9 +121,9 @@ def rounded(geometry, places):
     return {'type': geometry['type'], 'coordinates': walk(geometry['coordinates'])}
 
 
-# Owner 2026-12-19 14:48, VERBATIM: “แสดงเลย” — in answer to Claude's note that the Yala shop's point (sheet row 3619), which
-# GEOCODE_LOG marks “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”, was withheld and could be shown if he wished.
-OWNER_CLEARED_POINTS = {'OPL-1dd6552f198862d9': 'owner 2026-12-19 14:48 “แสดงเลย”'}
+# Points shown at the owner's request (2026-12-19) although GEOCODE_LOG marks them “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”: the Yala
+# shop (sheet row 3619).
+OWNER_CLEARED_POINTS = {'OPL-1dd6552f198862d9': 'shown at the owner\'s request, 2026-12-19'}
 
 
 def main():
@@ -228,7 +229,7 @@ def main():
             'id': key, 'externalId': vid or '', 'uuid': uuid or '', 'name': name, 'nameEn': name_en if name_en != name else '',
             'latitude': lat, 'longitude': lon, 'kind': kind if kind in VENUE_KINDS else 'other',
             'provinceCode': (s or {}).get('provinceCode') or '',
-            'source': f'https://landometer.com/api/v2/citymeter-v3/shopping-center/detail/{uuid}' if uuid else '',
+            'source': 'CityMETER shopping centre record' if uuid else '',
             'pointSource': '01_VENUES (CityMETER Shopping Center demo data/venues.json)' if s and s.get('located') else ('07_SHOPPING_CENTERS (CityMETER production)' if c else ''),
         }
         centers[key] = rec
@@ -249,7 +250,7 @@ def main():
     rights_held = set()
     if 'GEOCODE_LOG' in wb.sheetnames:
         rights_held = {text(g.get('key')) for g in table(wb, 'GEOCODE_LOG') if 'ยังไม่ยืนยันสิทธิ' in text(g.get('evidence_rights'))}
-    # Points the owner cleared for display although GEOCODE_LOG holds them (owner decisions, VERBATIM).
+    # Points the owner cleared for display although GEOCODE_LOG holds them (OWNER_CLEARED_POINTS).
     rights_held -= set(OWNER_CLEARED_POINTS)
     private_points = {}
 
@@ -473,11 +474,12 @@ def main():
 
     out.mkdir(parents=True, exist_ok=True)
     # The published file carries no readable coordinates (owner 2026-12-18 16:24; scripts/point_codec.py): the points
-    # are packed, and a point's source link (often a map link with the coordinates in it) is not published.
+    # are packed, and a point's source link (often a map link with the coordinates in it) is not published. A link that
+    # carries a contact detail, a service address and a venue's second id are taken out last (publication_filter.py).
     published = copy.deepcopy(data)
     for x in published['rows']:
         x.pop('coordinateSource', None)
-    dump(out / 'optical.json', point_codec.pack(published))
+    dump(out / 'optical.json', clean(point_codec.pack(published), 'data/optical.json'))
     if a.private_out:
         priv = Path(a.private_out).resolve()
         if ROOT.resolve() in priv.parents:
@@ -493,7 +495,7 @@ def main():
         'sourceCommit': git_head(cd), 'sourceSha256': sha256_file(cd / 'data/provinces.geojson'),
         'retrievedOn': prov_src['metadata'].get('retrievedOn'), 'simplification': prov_src['metadata'].get('simplification') + '; coordinates rounded to 4 decimals here (display only)',
         'limits': prov_src['metadata'].get('limits'), 'features': len(provinces)}, 'features': provinces})
-    dump(out / 'venue-buildings.geojson', {'type': 'FeatureCollection', 'metadata': building_meta, 'features': buildings})
+    dump(out / 'venue-buildings.geojson', clean({'type': 'FeatureCollection', 'metadata': building_meta, 'features': buildings}, 'data/venue-buildings.geojson'))
     rep = {
         'builtOn': a.read_on, 'masterExportSha256': meta['master']['exportSha256'],
         'counts': {k: dict(v) for k, v in report.items()},

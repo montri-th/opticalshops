@@ -185,7 +185,10 @@ export default {
     'ประเภทร้าน (แบรนด์ / สาขา)': 'Shop types (brands / outlets)',
     // panel: venue
     'ดูสถานที่นี้ใน Shopping Center': 'This venue in Shopping Center',
-    'ศูนย์การค้านี้ใน CityMETER': 'This shopping centre in CityMETER',
+    'ข้อมูลสถานที่จากระเบียนศูนย์การค้าของ CityMETER': 'Venue details from the CityMETER shopping centre record',
+    'ไม่แสดงลิงก์': 'Link not shown',
+    'ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง': 'Name of the site the register cites',
+    'ไม่แสดงลิงก์ เพราะที่อยู่ของหน้านั้นมีข้อมูลติดต่อ': 'Link not shown: the address of that page carries contact details',
     'โลโก้โครงการแม่': 'Parent project logo',
     'โลโก้ห้างสรรพสินค้าในเครือ': 'Department store group logo',
     'โลโก้เครือ': 'Group logo',

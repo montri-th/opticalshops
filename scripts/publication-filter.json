@@ -1,0 +1,12 @@
+{
+  "about": "What scripts/publication_filter.py reads in this repository, and what it leaves out besides contact data and service addresses.",
+  "files": ["data/*.json", "data/*.geojson", "assets/*.json"],
+  "drop": [
+    {"file": "data/optical.json", "path": "centers[].uuid", "why": "a second copy of a venue's CityMETER id; nothing on the page reads it"}
+  ],
+  "countsIn": {"file": "data/optical.json", "key": "meta"},
+  "stamps": [
+    {"file": "data/groups.geojson", "at": "metadata.inputs.optical", "of": "data/optical.json"},
+    {"file": "data/market-gaps.json", "at": "meta.inputs.optical", "of": "data/optical.json"}
+  ]
+}

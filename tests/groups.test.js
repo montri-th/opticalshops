@@ -32,7 +32,7 @@ test('the groups were built from the optical file the page loads, under a named 
   }
 });
 
-test('every group and every market without an optical shop names its official district by code (0.2.1, Yolk MCP)', () => {
+test('every group and every market without an optical shop names its official district by code (0.2.1)', () => {
   const provinces = new Map(JSON.parse(bytes('../data/provinces.geojson')).features.map(f => [f.properties.code, f.properties]));
   const thai = /[\u0e00-\u0e7f]/, latin = /[A-Za-z]/;
   for (const x of [...groups.features.map(f => f.properties), ...gaps.markets]) {
