@@ -63,6 +63,7 @@ Owner 2026-12-18 14:21, VERBATIM: “ช่วยตรวจสอบ web demo 
 - Since release 0.1.9 (citymeter-shell 0.7.4, 2026-12-16, time-series plan TS-38) a trend reading prints a percentage only between two positive values: when the first or the last value is zero or negative (a net that changes sign, a count that falls to 0) the change is said in the measure's own unit; a flow (`measure.parts`) is read part by part with `readings` (a sentence and a badge per part, the chart keeps the net line); `trendFromPack` takes one measure out of a pack of trend files (`citymeter-trend-pack/1`). 0.7.4 changes `js/shell/trend.js`, `trend.css`, their manifest and `tests/shell.test.js`; nothing else changes here.
 - Since release 0.1.10 (citymeter-shell 0.7.5, 2026-12-18, time-series plan TS-72) the dataset picker lists Population (Living): registered people by month, age and sex down to subdistricts.
 - Since release 0.2.6 (citymeter-shell 0.7.6, 2026-12-23) the dataset picker lists Land Expropriation (Land): the survey zones of the expropriation decrees, each drafted line checked against the Royal Gazette's own printed map.
+- Since release 0.2.7 (citymeter-shell 0.7.7, 2026-12-24, at the owner's request) the dataset picker lists 15 more demos, each in its dataset registry group — Location: Apparel, Bank, Beauty Clinic, Beauty Stores, Car Service, Cinema and Theatre, Furniture and DIY, Gold Shops, Hobby Stores, Massage and Spa, Nail Salon, Pet, Playground, Salon and Barber, Sport Stores. Only `js/shell/datasets.js`, its manifest and `tests/shell.test.js` change.
 
 ## Releases
 
