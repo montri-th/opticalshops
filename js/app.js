@@ -45,6 +45,7 @@ import {loadMapLibrary} from './vendors.js';
 import {installStorePins} from './pins.js';
 import {installVenueBuildings, HOST_LAYERS} from './buildings.js';
 import {installVenueXray} from './venue-xray.js';
+import {installVenueCampus} from './shell/venue-campus.js';
 import {assignNeighborhood} from './neighborhoods.js';
 import {configureBrandLogos, brandLogoMarkup} from './brand-logos.js';
 import {configureVenueLogos} from './venue-logos.js';
@@ -226,7 +227,7 @@ function venueRows(rows, venue = currentVenue()) {
  * only the venue's own rows do: its host building is the only blue one, other
  * venues' buildings fall back to quiet massing and their pins to context dots.
  */
-const detailRows = () => (venueLevel() ? venueRows(state.rows) : state.rows);
+const detailRows = () => (venueLevel() ? venueRows(state.scopeRows) : state.rows);
 
 function updatePins() {
   if (!state.pins) return;
@@ -425,6 +426,8 @@ function selectVenue(mallId, venue) {
 function frameVenue(profile, {animate: anim = animate(), instant = false} = {}) {
   const map = state.map, preset = cameraPreset();
   const targets = venueTargets(state.buildings?.displayedFeatures() || []);
+  const id = `${state.panel.id}|${state.panel.venue}`;
+  state.framed = {id, targets: targets.length, moved: false, refits: state.framed?.id === id ? state.framed.refits : 0};
   if (targets.length && preset !== 'plan' && !mobilePortrait()) {
     const ground = targets.flatMap(t => t.ring.map(([lng, lat]) => [lng, lat, 0]));
     const roof = targets.flatMap(t => t.ring.map(([lng, lat]) => [lng, lat, t.height]));
@@ -753,6 +756,7 @@ function updateSpatialLayers() {
   state.provinceLabels?.update(pm ? pm.provinces : [], {selectedId: code, visible: true, LngLatBounds: maplibregl.LngLatBounds});
   if (pm) renderLegend();
   state.buildings?.update({rows: detailRows(), enabled: true, theme: theme()});
+  state.campus?.update({venues: campusVenues()});
   const selectedId = areaKey(feature);
   if (state.installedLens !== state.lens) installAreaLayers();
   if (state.labelsLens !== state.lens) installLabels();
@@ -765,7 +769,7 @@ function updateSpatialLayers() {
   const anchorFeatures = focusFeatures.length ? focusFeatures : state.neighborhoods.features;
   state.massing?.update({
     regions: focusFeatures.flatMap(outerRings),
-    hosts: hostFeatures.flatMap(outerRings),
+    hosts: hostFeatures.flatMap(f => (f._ring ? [f._ring] : outerRings(f))),
     anchors: anchorFeatures.map(f => featureBounds(f, maplibregl.LngLatBounds).getCenter().toArray()),
     enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat,
   })?.catch(e => console.warn('Massing', e));
@@ -784,6 +788,28 @@ function venueHostFeatures(hostFeatures) {
   const v = currentVenue();
   if (!v) return [];
   return hostFeatures.filter(f => (v.id && asList(f.properties?.mall_ids).includes(v.id)) || asList(f.properties?.venue_names).includes(v.label));
+}
+/** The malls of the rows on view, one entry each, at the mall's own point: what js/shell/venue-campus.js looks for. */
+function campusVenues() {
+  const out = new Map(), centers = new Map(state.data.centers.map(c => [c.id, c]));
+  for (const r of detailRows()) {
+    if (!r.mallId) continue;
+    const seen = out.get(r.mallId);
+    if (seen) { seen.rowIds.push(r.id); continue; }
+    const c = centers.get(r.mallId), at = Number.isFinite(c?.latitude) && Number.isFinite(c?.longitude) ? c : hasPoint(r) ? r : null;
+    if (at) out.set(r.mallId, {id: r.mallId, siteId: c?.externalId || r.mallId, label: c?.name || r.venue || '', lon: at.longitude, lat: at.latitude,
+      province: c?.provinceCode || provinceByName(r.province)?.code || '', rowIds: [r.id]});
+  }
+  return [...out.values()];
+}
+/** The campus of the open venue arrived after the camera did: frame it again, unless the reader has moved the map. */
+function refitVenue() {
+  const f = state.framed;
+  if (state.panel.mode !== 'venue' || !f || f.id !== `${state.panel.id}|${state.panel.venue}` || f.moved || f.refits >= 2) return;
+  const n = venueTargets(state.buildings?.displayedFeatures() || []).length;
+  if (n === f.targets) return;
+  f.refits++;
+  frameVenue(buildVenueProfile(state.scopeRows, {mallId: state.panel.id, venue: state.panel.venue, centers: state.data.centers, geojson: state.neighborhoods}));
 }
 /** Host building rings (+ display height) of the venue being looked at — the occlusion and framing targets. */
 function venueTargets(hostFeatures) {
@@ -819,6 +845,12 @@ function installSpatialLayers() {
   // The venue x-ray is the last 3D layer: always on top of host, massing and occluders.
   try { state.xray = installVenueXray(map, {beforeId: MASSING_BEFORE}); }
   catch (e) { state.xray = null; console.warn('Venue x-ray unavailable', e); }
+  // A mall's whole campus: the buildings of its checked site, found in the tiles the map already reads (js/shell/venue-campus.js).
+  state.campus?.dispose();
+  state.campus = installVenueCampus(map, {
+    fetchJSON, onError: e => console.warn('Venue sites unavailable', e?.message || e),
+    onChange: ({features}) => { state.buildings?.setCampusFeatures(features); updateSpatialLayers(); refitVenue(); },
+  });
   // The solid is clickable everywhere it is drawn: MapLibre's own fill-extrusion query only finds a
   // tall building near its footprint or along the camera ray, so the x-ray hit-tests its own triangles.
   map.on('click', e => {
@@ -954,6 +986,7 @@ function initMap() {
     });
     updatePins();
     state.map.on('style.load', installSpatialLayers);
+    state.map.on('movestart', e => { if (e.originalEvent && state.framed) state.framed.moved = true; });
     state.map.on('error', e => console.warn('Map resource', e.error?.message || e));
     // A lost WebGL context (a phone under memory pressure): say so and reload once, lean (js/shell/maplibre-guard.js).
     reloadOnContextLoss(state.map);
@@ -961,8 +994,8 @@ function initMap() {
     fetch(TILEJSON_URL).then(r => r.json()).then(j => { state.tileTemplate = j.tiles?.[0] || ''; if (state.loaded) updateSpatialLayers(); }).catch(e => { partial('basemap'); console.warn('TileJSON', e); });
   } catch (e) {
     state.loaded = false; state.initialCameraDone = false; state.firstFrame = null;
-    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.provinceLabels?.dispose(), () => state.xray?.dispose(), () => state.buildings?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
-    state.map = null; state.pins = null; state.labels = null; state.provinceLabels = null; state.buildings = null; state.massing = null; state.xray = null; state.areaLayers = null; state.provinceLayers = null; state.provinceModel = null;
+    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.provinceLabels?.dispose(), () => state.campus?.dispose(), () => state.xray?.dispose(), () => state.buildings?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
+    state.map = null; state.pins = null; state.labels = null; state.provinceLabels = null; state.buildings = null; state.massing = null; state.xray = null; state.campus = null; state.areaLayers = null; state.provinceLayers = null; state.provinceModel = null;
     throw e;
   }
 }
