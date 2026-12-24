@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {registerDictionary, registerNames, translate} from '../js/shell/i18n.js';
 import OPTICAL_EN from '../js/lang-en.js';
 import {roadsideNamePairs} from '../js/lang.js';
+import {districtLabel} from '../js/model.js';
 
 const THAI = /[\u0E00-\u0E7F]/;
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -53,4 +54,13 @@ test('the words of the 0.2.4 count rule and withheld points read English', async
     ...['approximate', 'rights'].flatMap(w => { const g = describeGeometry({pointWithheld: w, placed: w === 'approximate' ? 'approx' : 'own'}); return [g.label, g.note]; }),
   ];
   for (const text of texts) assert.ok(!THAI.test(translate(text)), `${text} → ${translate(text)}`);
+});
+
+test('a listing in Bangkok names a “เขต”, elsewhere an “อ.”, and the English page keeps the district and turns the province English (0.2.8)', () => {
+  assert.equal(districtLabel({district: 'บางรัก', province: 'Bangkok'}), 'เขตบางรัก');
+  assert.equal(districtLabel({district: 'เมืองกำแพงเพชร', province: 'Kamphaeng Phet'}), 'อ.เมืองกำแพงเพชร');
+  assert.equal(districtLabel({district: 'อำเภอบางปะอิน', province: 'Phra Nakhon Si Ayutthaya'}), 'อ.บางปะอิน');
+  assert.equal(districtLabel({district: '', province: 'Bangkok'}), '');
+  assert.equal(translate('อ.เมืองกำแพงเพชร · กำแพงเพชร'), 'อ.เมืองกำแพงเพชร · Kamphaeng Phet');
+  assert.equal(translate('เขตบางรัก · กรุงเทพมหานคร'), 'เขตบางรัก · Bangkok');
 });

@@ -405,7 +405,8 @@ export default {
     [/^สาขาอื่นของ (.+)$/, (m, t) => `Other outlets of ${t.name(m[1])}`],
     [new RegExp(`^${n} สาขา · ${n} สถานที่$`), '$1 outlets · $2 venues'],
     [/^ชั้น\/ยูนิต (.+)$/, (m, t) => `floor/unit ${t.name(m[1])}`],
-    [/^อ\.(.+)$/, (m, t) => t.name(`อ.${m[1]}`)],
+    // A district on its own; “อ.… · จังหวัด” is read part by part, so the province turns English too (0.2.8).
+    [/^(?:อ\.|เขต)[^·]+$/, (m, t) => t.name(m[0].trim())],
     [/^(.+)ยังระบุสาขานี้ · ยังไม่ได้ลงพื้นที่$/, (m, t) => { const s = t.part(m[1]); return s == null ? null : `${s} still lists this outlet · not field-checked`; }],
     // 0.2.4: a counted outlet whose identity the source still reviews adds the note as a third part.
     [/^(.+)ยังระบุสาขานี้ · ยังไม่ได้ลงพื้นที่ · ยังตรวจว่าซ้ำกับอีกรายการหรือไม่ นับเป็นหนึ่งสาขาไปก่อน$/, (m, t) => { const s = t.part(m[1]); return s == null ? null : `${s} still lists this outlet · not field-checked · still checked for a duplicate; counted as one outlet meanwhile`; }],

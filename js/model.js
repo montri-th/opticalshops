@@ -173,6 +173,11 @@ export const PROVINCES = Object.freeze([
 export const provinceByCode = code => PROVINCES.find(p => p.code === String(code || '').toUpperCase()) || null;
 export const provinceByName = en => PROVINCES.find(p => p.en === en || p.th === en) || null;
 /** Accept a production code (BKK) or a dataset name (Bangkok); returns the dataset name or ''. */
+/** A listing's district as Thai readers write it: “เขต…” in Bangkok, “อ.…” elsewhere ('' when the source names none). */
+export const districtLabel = r => {
+  const name = String(r?.district || '').trim().replace(/^(?:อ(?:ำเภอ|\.)|เขต)\s*/, '');
+  return name ? `${provinceByName(r.province)?.code === 'BKK' ? 'เขต' : 'อ.'}${name}` : '';
+};
 export const provinceNameFrom = value => (provinceByCode(value) || provinceByName(value))?.en || '';
 
 /** A usable coordinate inside Thailand's bounding box. */

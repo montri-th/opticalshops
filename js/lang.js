@@ -8,6 +8,7 @@
  */
 import {LANG, registerDictionary, registerNames, keepThai, startTranslation} from './shell/i18n.js';
 import OPTICAL_EN from './lang-en.js';
+import {districtLabel} from './model.js';
 
 const THAI = /[ก-ฺเ-๎]/;
 
@@ -47,7 +48,7 @@ export function registerDataNames(data, provinces, neighborhoods, places = []) {
   const thai = new Set();
   for (const c of data.centers || []) if (THAI.test(c.name || '') && !(c.nameEn && !THAI.test(c.nameEn))) thai.add(c.name);
   for (const r of data.rows || []) {
-    for (const v of [r.brand, r.name, r.district ? `อ.${r.district.replace(/^อ(?:ำเภอ|\.)\s*/, '')}` : '', r.unitFloor]) if (v && THAI.test(v)) thai.add(v);
+    for (const v of [r.brand, r.name, districtLabel(r), r.unitFloor]) if (v && THAI.test(v)) thai.add(v);
   }
   for (const f of neighborhoods?.features || []) {
     for (const v of [f.properties?.name, ...(f.properties?.aliases || [])]) if (v && THAI.test(v)) thai.add(v);
