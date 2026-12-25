@@ -13,7 +13,7 @@ import {provinceByName, provinceByCode} from './model.js';
 
 /** The same venue (a market or a mall) in CityMETER · Shopping Center, by its 01_VENUES id. */
 const SHOPPING_CENTER = 'https://montri-th.github.io/shoppingcenter/';
-const GROUP_METHOD_URL = 'https://github.com/montri-th/opticalshops/blob/main/DATA_METHOD.md#10-กลุ่มร้านแว่น';
+const methodLink = label => `<a class="source-link" href="DATA_METHOD.md" target="_blank" rel="noopener">${esc(label)}</a>`;
 const RAIL_MAX_M = 5000;
 const provinceTh = name => provinceByName(name)?.th || name || '';
 
@@ -156,7 +156,7 @@ export function renderGroup(profile, feature, {rank = 0, total = 0, registryName
     <section class="panel-section boundary"><div class="section-heading"><h3>ที่มาของกลุ่ม</h3><span class="hint">คำนวณจากจุดร้าน</span></div>
       <p class="subtle">${esc(rule)}</p>
       <p class="subtle">${esc(g.id)}${g.registryAreaId ? ` · ในย่าน <button type="button" class="link-button" data-action="open-hood" data-id="${esc(g.registryAreaId)}">${esc(registryName || g.registryAreaId)}</button>` : ''}</p>
-      <p class="links">${[venueLink, link(GROUP_METHOD_URL, 'วิธีจัดกลุ่ม')].filter(Boolean).join(' ')}</p>
+      <p class="links">${[venueLink, methodLink('วิธีจัดกลุ่ม')].filter(Boolean).join(' ')}</p>
     </section>`;
 }
 
@@ -178,6 +178,6 @@ export function renderGap(gap) {
         <dt>ร้านแว่นใกล้สุด</dt><dd class="data-number">${esc(distance(gap.nearestOpticalM))}</dd>
         <dt>ตลาดในจุดเดียวกัน</dt><dd class="data-number">${num(gap.markets)} แห่ง</dd>
       </dl>
-      <p class="links">${link(`${SHOPPING_CENTER}?e=${encodeURIComponent(`venue:${gap.marketId}`)}`, 'ดูตลาดนี้ใน Shopping Center')} ${link(GROUP_METHOD_URL, 'วิธีนับ')}</p>
+      <p class="links">${link(`${SHOPPING_CENTER}?e=${encodeURIComponent(`venue:${gap.marketId}`)}`, 'ดูตลาดนี้ใน Shopping Center')} ${methodLink('วิธีนับ')}</p>
     </section>`;
 }
