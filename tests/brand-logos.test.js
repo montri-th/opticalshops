@@ -130,6 +130,17 @@ test('sprite cache revisions accept only 12 or 64 hexadecimal characters and exp
   assert.equal(logoCoverage(['Cache']).spriteRevision, null);
 });
 
+test('a source page whose own address carries a contact detail is named by its site: the logo stays, no link is kept', () => {
+  const held = fixture('held', 'Held', {sourceURL: undefined, sourceSite: 'example.org', sourceWithheld: 'line_id'});
+  assert.equal(configureBrandLogos({brands: [held]}, ['Held']).matchedBrands, 1);
+  assert.deepEqual([getBrandLogo('Held').sourceSite, getBrandLogo('Held').sourceURL], ['example.org', null]);
+  assert.equal(configureBrandLogos({brands: [{...held, sourceWithheld: undefined}]}, ['Held']).matchedBrands, 0, 'a record without a source page and without a reason is refused');
+  const withheld = catalog.brands.filter(b => b.sourceWithheld);
+  assert.equal(withheld.length, 6);
+  configureBrandLogos(catalog, rows);
+  for (const b of withheld) assert.ok(!b.sourceURL && b.sourceSite && getBrandLogo(b.name)?.id === b.id, b.id);
+});
+
 test('private, executable, external-sprite, and malformed catalog references cannot enter the registry', () => {
   const bad = [
     fixture('drive', 'Private Drive', {sourceURL: 'https://drive.google.com/file/d/private/view'}),

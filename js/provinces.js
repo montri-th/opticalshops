@@ -59,6 +59,9 @@ export function buildProvinceModel(rows, geojson) {
   return {provinces, classes, zeroCount: provinces.filter(p => p.state === 'measured_zero').length};
 }
 
+/** The provinces of a model that hold something, most brands first, then most outlets: the panel's province list. */
+export const provinceRanking = model => (model?.provinces || []).filter(p => p.brands > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+
 export function installProvinceLayers(map, geojson, {onSelect} = {}) {
   const beforeId = firstLineLayerId(map);
   map.addSource(SOURCE, {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'code',

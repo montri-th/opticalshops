@@ -1,8 +1,7 @@
 /**
  * CityMETER · Optical Shops — decode `opc-points/1` (scripts/point_codec.py, DATA_METHOD.md §3).
  *
- * Owner 2026-12-18 16:24 (VERBATIM, part): “… หน้าเวบไว้ควรแสดง coordinate lat ln และป้องกันการ scrape ข้อมูล”, read as no
- * coordinates on the page and data that is hard to scrape; the owner then chose “เข้ารหัสไฟล์ข้อมูล”. data/optical.json
+ * At the owner's request (2026-12-18): no coordinates on the page and data that is hard to scrape. data/optical.json
  * carries no latitude/longitude fields: `points` packs every row's point, then every venue's. The page decodes them in
  * memory only, to place the pins; it never prints them. Obfuscation, not access control.
  */

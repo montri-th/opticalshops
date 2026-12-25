@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""CityMETER · Optical Shops — the optical-shop groups as tables for the research master (and Yolk MCP).
+"""CityMETER · Optical Shops — the optical-shop groups as tables for the research master.
 
     python3 -I scripts/export-groups-sheet.py [--out <folder outside the repository>]
 
-Owner 2026-12-18 14:47, VERBATIM (part): “… เมื่อข้อมูลพร้อมแล้วพี่ลงมือปรับ demo web เลยแล้ว update google sheet ให้ทันสมัยเสมอกัน
-และให้ได้คุณภาพที่ Yolk MCP ดึงไปใช้ได้”
+At the owner's request (2026-12-18): the research master keeps in step with the demo, in a form other CityMETER tools can
+read.
 
 Reads data/groups.geojson, data/optical.json, data/provinces.geojson and package.json — the files the release serves —
 and writes three CSV files (UTF-8, comma, LF, a header row) that ChatGPT pastes into the research master through a brief

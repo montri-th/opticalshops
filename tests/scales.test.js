@@ -1,5 +1,5 @@
-// The count scale: LDS 0.9.7 `count`, all 41 samples by rank (owner standing rule: "Color scale ขอให้ใช้ 41 scales ตาม LDS
-// เสมอ"), the same method CityMETER · Commercial District uses.
+// The count scale: LDS 0.9.7 `count`, all 41 samples by rank (at the owner's request, a standing rule), the
+// same method CityMETER · Commercial District uses.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COUNT_SCALE, RAMP_STEPS, RAMP_MIN_WIDTH, buildCountClasses, classify, contrastRatio, inkFor, needsPlate, rampTicks, rampLegendHTML} from '../js/scales.js';

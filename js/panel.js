@@ -24,7 +24,7 @@ export const num = n => NUMBER.format(n);
 /** Where this dataset's ย่าน come from (shown on the ย่าน panel next to the boundary). */
 const NEIGHBORHOOD_METHOD_URL = 'https://github.com/montri-th/opticalshops/blob/main/docs/NEIGHBORHOOD_METHOD.md';
 /** The same neighbourhood in CityMETER · Commercial District (the registry's own demo): the address the Pages site
- * rewrites to its own origin (montri-th/citymeter-pages-deploy scripts/assemble.py DEMO_JS_URL). */
+ * rewrites to its own origin. */
 const COMMERCIAL_DISTRICT = 'https://montri-th.github.io/commercialdistrict/';
 /** The same venue in CityMETER · Shopping Center (01_VENUES ids only). */
 const SHOPPING_CENTER = 'https://montri-th.github.io/shoppingcenter/';
@@ -42,6 +42,20 @@ export function link(url, label, cls = 'source-link') {
   const u = safeURL(url);
   return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
 }
+
+/**
+ * A source link — or, where the page's own address carries a telephone number, an e-mail address, a LINE account or a
+ * personal account, the site's name and why no link is shown (scripts/contact_rule.py, scripts/publication_filter.py).
+ */
+export function sourceLink(row, field, label, {brief = false} = {}) {
+  const site = row?.[`${field}Site`];
+  if (row?.[field]) return link(row[field], label);
+  if (!site) return '';
+  const name = `<span title="ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง"><span class="source-site" translate="no">${esc(site)}</span></span>`;
+  return brief ? `${name}<small>ไม่แสดงลิงก์</small>` : `<span class="source-withheld">${name} <span class="hint">ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง</span><br><span class="hint">ไม่แสดงลิงก์ เพราะที่อยู่ของหน้านั้นมีข้อมูลติดต่อ</span></span>`;
+}
+/** Where a venue's record comes from, in words (data/optical.json centers[].source): a CityMETER record has no public page of its own. */
+export const venueSource = source => (/^CityMETER shopping centre record$/.test(source || '') ? '<span class="hint">ข้อมูลสถานที่จากระเบียนศูนย์การค้าของ CityMETER</span>' : '');
 
 function thaiDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
@@ -198,7 +212,7 @@ export function renderVenue(v) {
       <p class="eyebrow">${esc(v.type || 'สถานที่')}${v.area ? ` · <button type="button" class="link-button" data-action="select-area" data-id="${esc(v.area.id)}">${esc(v.area.name)}</button>` : ''}${logo?.roleLabel ? ` · <span class="venue-logo-role">${esc(logo.roleLabel)}</span>` : ''}</p>
       <h2>${esc(v.name)}</h2>${v.nameEn ? `<p class="subtle venue-name-en" translate="no">${esc(v.nameEn)}</p>` : ''}<p class="subtle">${esc(provinceTh(v.province))}</p>
       <div class="metrics compact">${metricTile(v.brands, 'แบรนด์', 'brand')}${metricTile(v.pos, 'สาขา', 'store')}</div>
-      ${v.externalId || v.source ? `<p class="links">${v.externalId ? link(`${SHOPPING_CENTER}?e=${encodeURIComponent(`venue:${v.externalId}`)}`, 'ดูสถานที่นี้ใน Shopping Center') : ''} ${v.source ? link(v.source, 'ศูนย์การค้านี้ใน CityMETER') : ''}</p>` : ''}
+      ${v.externalId || v.source ? `<p class="links">${v.externalId ? link(`${SHOPPING_CENTER}?e=${encodeURIComponent(`venue:${v.externalId}`)}`, 'ดูสถานที่นี้ใน Shopping Center') : ''} ${venueSource(v.source)}</p>` : ''}
     </section>
     <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภทร้าน')}<span class="hint">แบรนด์ / สาขา</span></div>${segmentBars(v.segmentMix, v.brands)}</section>
     <section class="panel-section"><div class="section-heading">${heading('store', 'สาขา')}<span class="hint">${num(v.rows.length)}</span></div><ul class="outlet-list">${rows}</ul></section>`;
@@ -212,6 +226,14 @@ export function renderStore(d) {
   const logo = getBrandLogo(r.brand);
   const others = d.presence.stores.filter(s => s.id !== r.id);
   const where = [districtLabel(r), provinceTh(r.province)].filter(Boolean).join(' · ');
+  // A site whose links are withheld is named once, however many of the two point to it.
+  const sites = new Set();
+  const sources = [['source', 'หลักฐาน'], ['statusSource', 'สถานะ']].map(([field, label]) => {
+    const site = r[field] ? '' : r[`${field}Site`];
+    if (site && sites.has(site)) return '';
+    if (site) sites.add(site);
+    return sourceLink(r, field, label);
+  }).filter(Boolean);
   return `<section class="detail-head store">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
       ${logo ? brandLogoMarkup(r.brand, {className: 'detail-logo', decorative: false}) : ''}
@@ -227,7 +249,7 @@ export function renderStore(d) {
         <dt>หมุด</dt><dd>${esc(d.geometry.label)}<br><span class="hint">${esc(d.geometry.note)}${d.coLocated ? ` · ร่วมจุดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
         <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>
       </dl>
-      <p class="links">${link(r.source, 'หลักฐาน')} ${link(r.statusSource, 'สถานะ')} ${logo ? link(logo.sourceURL, 'โลโก้') : ''}</p>
+      <p class="links">${sources.join(' ')} ${logo?.sourceURL ? link(logo.sourceURL, 'โลโก้') : ''}</p>
     </section>
     <section class="panel-section"><div class="section-heading">${heading('store', `สาขาอื่นของ ${r.brand}`)}<span class="hint">${num(Math.max(0, d.presence.pos - 1))} สาขา · ${num(d.presence.venues)} สถานที่</span></div>
       ${d.presence.areas.length ? `<p class="subtle">${d.presence.areas.map(a => esc(a)).join(' · ')}</p>` : ''}

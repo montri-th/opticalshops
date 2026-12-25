@@ -9,12 +9,17 @@ so a venue shows a logo only when another demo of the family already published o
 shared kit citymeter-logos, VenuePool: matched by venue id only, one artwork with one role, never by a name or a
 distance):
   a 01_VENUES id (SC-…/VN-…)  → the Shopping Center demo's data/venue-logos.json `venues`;
-  a CityMETER Shopping Center id (production uuid) → the Luxury Brands demo's data/venue-logos.json `centers`.
-Every file is copied only when its bytes equal the SHA-256 its own registry records. Writes data/venue-logos.json
+  a CityMETER Shopping Center id → the Luxury Brands demo's data/venue-logos.json `centers` (a venue known here by its
+                                01_VENUES id is found through the `externalId` of that demo's data/luxury.json centers).
+Every file is copied only when its bytes equal the SHA-256 its own registry records. A source page whose own address
+carries a contact detail is named by its site (scripts/publication_filter.py). Writes data/venue-logos.json
 ({meta, assets, centers, venues: []}) and assets/venue-logos/<file>. Collecting a file is not a trademark licence.
 """
-import argparse, hashlib, json, re, shutil, subprocess, sys
+import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from publication_filter import clean  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -44,6 +49,8 @@ def main():
     lx_assets = {x['key']: x for x in lx['assets']}
     sc_by_venue = {v['id']: v for v in sc.get('venues', []) if v.get('key') in sc_assets}
     lx_by_center = {c['id']: c for c in lx.get('centers', []) if c.get('key') in lx_assets}
+    lx_data = json.load(open(Path(a.luxury) / 'data/luxury.json', encoding='utf-8'))
+    lx_id = {c['externalId']: c['id'] for c in lx_data['centers'] if c.get('externalId')}
     out_dir = ROOT / 'assets/venue-logos'
     out_dir.mkdir(parents=True, exist_ok=True)
     assets, centers, issues = {}, [], []
@@ -52,8 +59,8 @@ def main():
         if c['externalId'] and c['externalId'] in sc_by_venue:
             link = sc_by_venue[c['externalId']]
             hit = ('shoppingcenter', a.shoppingcenter, sc_assets[link['key']], link.get('role') or 'venue_specific')
-        elif c['uuid'] and c['uuid'] in lx_by_center:
-            link = lx_by_center[c['uuid']]
+        elif lx_id.get(c['externalId'], c['id']) in lx_by_center:
+            link = lx_by_center[lx_id.get(c['externalId'], c['id'])]
             hit = ('luxurybrands', a.luxury, lx_assets[link['key']], link.get('role') or 'venue_specific')
         if not hit:
             continue
@@ -80,7 +87,7 @@ def main():
             'coverage': f"{len(centers)} of {len(data['centers'])} venues have a logo in the CityMETER demo family; the others show their names.",
             'rights': 'Venue marks remain the property of their owners; collecting a file is not a trademark licence.',
             'licenseNote': 'โลโก้สถานที่เป็นของเจ้าของเครื่องหมาย การเก็บไฟล์ไว้แสดงในเดโมไม่ใช่ใบอนุญาตใช้เครื่องหมายการค้า'}
-    json.dump({'meta': meta, 'assets': sorted(assets.values(), key=lambda x: x['key']), 'centers': centers, 'venues': [], 'issues': issues},
+    json.dump(clean({'meta': meta, 'assets': sorted(assets.values(), key=lambda x: x['key']), 'centers': centers, 'venues': [], 'issues': issues}, 'data/venue-logos.json'),
               open(ROOT / 'data/venue-logos.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps({'assets': len(assets), 'centers': len(centers), 'of': len(data['centers']), 'issues': issues}, ensure_ascii=False))
 

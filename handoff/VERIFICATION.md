@@ -1,6 +1,17 @@
+# Verification record — release 0.2.9 (2026-12-25)
+
+Contact data and service addresses out of the published files, the province list after a filter change, quotations out of the documents. No row, point or count changes: every outlet, venue, brand and group is the one of 0.2.5.
+
+- `python3 -I scripts/publication_filter.py`: 8 outlets with a LINE page as their source, 6 brand marks (LINE 5 · an account handle 1) and 3 venue marks (LINE) keep their place and name the site; 98 venues and 53 building footprints name the CityMETER source in words; the second id of 360 venues is left out. A second run changes nothing (`--check`).
+- The builders, run on a newer export in a scratch folder: the same 4,356 rows, 360 venues and 1,616 brands field by field as the filtered files.
+- `npm test` — **208/208 passed** (Node 22). `tests/publication-contact.test.js` fails on the files of 0.2.8.
+- Family checker (hub `scripts/check-new-demo.mjs`): 8 of 11 checks pass, as before this release; the three it asks of new demos only (`js/trend-view.js` with its test, the 250-file budget) are unchanged.
+- Browser (local, Chromium, pinned MapLibre 5.6.2, no basemap tiles in this environment): a filter change (ประเภทร้าน) was followed by the panel's province list at once — before this release the list kept the numbers of the filter before it (Bangkok 992 outlets while the filter held 400). Store card with a withheld source and venue card of a CityMETER record in Thai at 1440 px and in English at 393 px, light and dark: the site and the reason are named, no horizontal scroll, `missing` empty, no page error.
+- Not checked: the live page (this release is not published yet), Safari and Firefox, real map tiles.
+
 # Verification record — release 0.2.5 (2026-12-19)
 
-Dataset: the research master after Codex's MAPS round (change log YCL-20261219-OPT-MAPS-01 to 23; export 14:35 +07:00, SHA-256 `7fa7de0b…aac27c1`, 4,356 rows; the export of 14:05 had the same 02_STORES cell for cell, so the round had settled). 4,258 listed, 98 review (same site 97 · historical 1), 1,580 brands, 95 physical sites (192 rows); groups rebuilt with rule `opc-2026-12-18` and the private side file: 1,183 groups (venue 332 · market 828 · roadside 23), 2,125 counted members, 145 markets without an optical shop. The 1,284 points GEOCODE_LOG marks “ทวนสิทธิ์ก่อนเผยแพร่” are shown (owner, 19 Dec 2026: “แสดงจุดตามปกติ”), and so is the Yala point marked “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ” (owner 14:48: “แสดงเลย”); only the approximate frontage stays withheld.
+Dataset: the research master after Codex's MAPS round (change log YCL-20261219-OPT-MAPS-01 to 23; export 14:35 +07:00, SHA-256 `7fa7de0b…aac27c1`, 4,356 rows; the export of 14:05 had the same 02_STORES cell for cell, so the round had settled). 4,258 listed, 98 review (same site 97 · historical 1), 1,580 brands, 95 physical sites (192 rows); groups rebuilt with rule `opc-2026-12-18` and the private side file: 1,183 groups (venue 332 · market 828 · roadside 23), 2,125 counted members, 145 markets without an optical shop. The 1,284 points GEOCODE_LOG marks “ทวนสิทธิ์ก่อนเผยแพร่” are shown at the owner's request of 19 Dec 2026, and so is the Yala point marked “ยังไม่ยืนยันสิทธิเผยแพร่ต่อ”; only the approximate frontage stays withheld.
 
 ## The rows the request of 12:27 names (script on the release files)
 
@@ -34,7 +45,7 @@ Dataset: the Optical shops research master as Codex corrected and checked it on 
 ## Live checks (2026-12-19 ~13:10, Chrome on macOS)
 
 - GitHub Pages deployed the merge of #14 (`21cda01`); `npm run verify:live` with the manifest rebuilt at `21cda01` (230 files): **194 ok, 0 failed**.
-- citymeter-pages-deploy run 50452224417 (workflow dispatch, `publish=true`): **150 / 150 live checks passed**; the demo family check (site and live) lists opticalshops at `21cda01`, citymeter-shell 0.7.5, key OK.
+- citymeter.pages.dev deploy run 50452224417 (workflow dispatch, `publish=true`): **150 / 150 live checks passed**; the demo family check (site and live) lists opticalshops at `21cda01`, citymeter-shell 0.7.5, key OK.
 - The live `data/optical.json`: 3,618 records, 3,590 listed, 28 review, 856 brands, 26 sites, withheld points approximate 1 · rights 1, master export `e6db689a929a…`; no `latitude`/`longitude`/`lat`/`lon` field and no `coordinateSource`; the two withheld rows carry no coordinate key.
 - Thai: 990 groups; the first finding 51% (870 of 1,694), first view ตลาดสวนพลู (6); 171 markets without an optical shop; ในศูนย์การค้า 1,246 outlets in 332 venues (97 brands, Fashion Island 17), 552 likely in a mall without a venue id.
 - Store cards: the Yala shop in English (“Has a point for counting, not shown on the map · The right to publish this point is not yet confirmed”), the Roi Et shop in Thai (“ตำแหน่งแนวหน้าร้านโดยประมาณ … ไม่แสดงเป็นจุดหรือทางเข้าบนแผนที่”); `missing` empty.
@@ -65,7 +76,7 @@ Dataset: the Optical shops research master exported 18 Dec 2026 17:10 (+07:00) a
 ## Live checks (recorded with 0.2.4)
 
 - GitHub Pages deployed the merge of #13 (`58f4b81`); `npm run verify:live`: **194 ok, 0 failed**.
-- citymeter-pages-deploy run 50275263764 (`publish=true`): **150 / 150 live checks passed**; the family check warned `key OK=False` for opticalshops seconds after the deploy; checked again in Chrome afterwards: `/release.json` `staticKey` `70c8e4e1a49c8488` equals the only `r/<key>/js/` key in the live HTML (propagation lag).
+- citymeter.pages.dev deploy run 50275263764 (`publish=true`): **150 / 150 live checks passed**; the family check warned `key OK=False` for opticalshops seconds after the deploy; checked again in Chrome afterwards: `/release.json` `staticKey` `70c8e4e1a49c8488` equals the only `r/<key>/js/` key in the live HTML (propagation lag).
 - Thai on citymeter.pages.dev: 871 brands, 3,601 outlets, 989 groups, 173 markets without an optical shop; ในศูนย์การค้า 1,203 outlets in 332 venues (88 brands, Fashion Island 17); นอกศูนย์การค้า 2,398 outlets, 657 groups, 815 brands; 51% (865 of 1,702), first view ตลาดสวนพลู (6).
 - English: roadside labels read “On the road, Phra Nakhon: 5 outlets, 5 brands. Select to explore the group”, the list “On roads · Bangkok”; `missing` empty.
 - Phone 393 × 740 in Thai light and English dark: no horizontal scroll; no coordinate on screen; the owner's theme set back to auto.
@@ -90,7 +101,7 @@ GitHub Pages deployed the merge of #12 (`387703d`) successfully; `npm run verify
 
 ## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-18 ~17:00)
 
-- citymeter-pages-deploy run 50269982792 (workflow dispatch, `publish=true`): the demo family check passed on the site and live, **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.2 at `387703d`, cache tag `20261218-r4`, citymeter-shell 0.7.5.
+- citymeter.pages.dev deploy run 50269982792 (workflow dispatch, `publish=true`): the demo family check passed on the site and live, **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.2 at `387703d`, cache tag `20261218-r4`, citymeter-shell 0.7.5.
 - The live `data/optical.json` (2.9 MB): no `latitude`/`longitude`/`lat`/`lon` field, no coordinate pair, no `coordinateSource`; `points` is a string of 3,937 points (3,577 rows, then 360 venues, `opc-points/1`). The page text has no coordinate pair and no decimal of five places or more.
 - Thai, group lens: ทั้งหมด 834 brands, 3,561 outlets, 989 groups, 173 markets without an optical shop, the first finding 51% (865 of 1,702); ในศูนย์การค้า 1,202 outlets in 332 venues (most: แฟชั่นไอส์แลนด์ 17), 88 brands; นอกศูนย์การค้า 2,359 outlets, 657 groups; 1,202 + 2,359 = 3,561. The address writes `f.where=mall`, never `venue:mall`.
 - A store card (Lenskart, Fashion Island): หมุด “จุดร้านจากแหล่งทางการของร้าน ความละเอียดของจุดยังไม่ยืนยัน”, no พิกัด row; the table's column ร้านที่ reads ในศูนย์การค้า.
@@ -118,7 +129,7 @@ Thai and English at 1536 px through the first view, every group, a market withou
 
 ## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-18)
 
-- citymeter-pages-deploy run 50263571659 (workflow dispatch, `publish=true`): the demo family check passed on the site and live, **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.1 at `75a16ce`, cache tag `20261218-r3`, citymeter-shell 0.7.5.
+- citymeter.pages.dev deploy run 50263571659 (workflow dispatch, `publish=true`): the demo family check passed on the site and live, **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.1 at `75a16ce`, cache tag `20261218-r3`, citymeter-shell 0.7.5.
 - `/opticalshops/` in Thai at desktop width: the group lens opens on ตลาดมหาชัย at z16.1, pitch 56°, with 3,200 outlets in the filter; the page loads `?v=20261218-r3`.
 - English, Fashion Island group (`f.group=OPC-TH-10FF0C5A59`): “Fashion Island · Khan Na Yao · Bangkok · rank 1 of 975”, `missing` empty.
 - A 393 × 740 frame (`?lean=phone`, the browser's theme on Auto, dark): the first finding at the bottom, no horizontal scroll, `missing` empty.
@@ -149,7 +160,7 @@ MapLibre 5.6.2 from npm (the pinned SRI bytes), the basemap and sign-in requests
 
 ## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-18)
 
-Published by citymeter-pages-deploy run 50258990465 (workflow dispatch, `publish=true`); the run before it (50258768269) stopped on an HTTP 503 from montri-th.github.io/restaurant while taking its snapshot, unrelated to this release.
+Published by citymeter.pages.dev deploy run 50258990465 (workflow dispatch, `publish=true`); the run before it (50258768269) stopped on an HTTP 503 from montri-th.github.io/restaurant while taking its snapshot, unrelated to this release.
 
 - Workflow log: the demo family check (site and live) passed and **150 / 150 live checks passed**; `/release.json` lists opticalshops 0.2.0, cache tag `20261218-r2`, citymeter-shell 0.7.5.
 - `/opticalshops/` in Thai at desktop width, dark: the group lens opens on ตลาดมหาชัย (`OPC-TH-D5991C175D`) at z16.1, pitch 56°, with the first finding (51% of the shops outside malls within 300 m of a market) and the panel's 483 brands, 3,194 outlets, 977 groups and 176 markets without an optical shop; no partial-load notice.
@@ -182,7 +193,7 @@ MapLibre 5.6.2 from npm (the same bytes as the pinned SRI files) and a stubbed b
 
 ## Live checks on citymeter.pages.dev (Chrome on macOS, real tiles, 2026-12-09)
 
-Published by citymeter-pages-deploy run 48291640745 (workflow dispatch, `publish=true`, release assembled 11:28:30 UTC), after the hub (montri-th/CityMETER#42), the deploy repository (#15) and 20 shell 0.6.9 pull requests were merged with the owner's approval.
+Published by citymeter.pages.dev deploy run 48291640745 (workflow dispatch, `publish=true`, release assembled 11:28:30 UTC), after the hub (montri-th/CityMETER#42), the deploy repository (#15) and 20 shell 0.6.9 pull requests were merged with the owner's approval.
 
 - Workflow log: “Demo family check (live; pass)” for all 22 demos (shell 0.6.9, menu of 22, nothing missing or extra, groups as the hub) and **138 / 138 live checks passed**.
 - `/release.json`: channel production, 22 demos, every one on citymeter-shell 0.6.9.

@@ -208,6 +208,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .facts dd { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; margin-top: 4px; }
 .source-link { font-size: 12px; }
+.source-site { overflow-wrap: anywhere; }
+.source-withheld { display: block; }
 
 .status-pill { display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border-hairline); background: var(--surface-alt); }
 .status-pill.tone-closed { background: var(--state-danger-surface); color: var(--state-danger-content); border-style: dashed; border-color: currentColor; }

@@ -29,7 +29,7 @@
 
 ```sh
 npm start          # http://127.0.0.1:4173
-npm test           # 184 tests
+npm test           # 208 tests
 npm run verify:live
 ```
 
@@ -46,6 +46,7 @@ python3 scripts/build-venue-logos.py --shoppingcenter ../shoppingcenter --luxury
 python3 scripts/build-groups.py --optical data/optical.json --neighborhoods data/neighborhoods.geojson \
   --shoppingcenter ../shoppingcenter --hospital ../hospital --transit ../transit --grocery ../grocery --pharmacy ../pharmacy \
   --company ../company --private-points ../optical-private/withheld-points.json
+python3 scripts/publication_filter.py --check   # ขั้นสุดท้าย: ไม่มีข้อมูลติดต่อหรือที่อยู่ของบริการในไฟล์ที่เผยแพร่
 ```
 
 ## สิ่งที่สำรวจได้
@@ -71,7 +72,7 @@ python3 scripts/build-groups.py --optical data/optical.json --neighborhoods data
 | `js/scales.js` | สเกล count 41 ระดับ คำอธิบายสี |
 | `js/map-layers.js`, `js/provinces.js`, `js/pins.js`, `js/buildings.js`, `js/massing.js`, `js/frame-geometry.js` | ชั้นแผนที่ ป้าย หมุด อาคาร |
 | `js/lang.js`, `js/lang-en.js` | ภาษาอังกฤษ (พจนานุกรมจากข้อความไทย) |
-| `js/shell/` | citymeter-shell 0.6.9 — โค้ดกลางของครอบครัวเดโม แก้ทุก repo พร้อมกันเท่านั้น |
+| `js/shell/` | citymeter-shell 0.7.8 — โค้ดกลางของครอบครัวเดโม แก้ทุก repo พร้อมกันเท่านั้น |
 | `data/optical.json` | สาขา สถานที่ และ meta |
 | `data/neighborhoods.geojson`, `data/provinces.geojson`, `data/venue-buildings.geojson` | ขอบย่าน กรอบจังหวัด อาคารของสถานที่ |
 | `data/brand-logos.json`, `assets/brand-logos.svg`, `data/venue-logos.json`, `assets/venue-logos/` | โลโก้ (ตรวจ SHA-256 ทุกไฟล์) |
