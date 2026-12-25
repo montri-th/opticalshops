@@ -67,6 +67,7 @@ At the owner's request of 2026-12-18: the page divides the shops into clusters o
 - Since release 0.2.8 (citymeter-shell 0.7.8, 2026-12-25, at the owner's request) the dataset picker lists 7 more demos, each in its dataset registry group — Land: Condominium, Shophouse for Rent, Shophouse for Sale; Location: Market and Food Court; Living: Arts and Edutainment, Park, Temple — and the shell carries `js/shell/venue-campus.js` (a mall's whole campus in 3D). Every building of a mall's checked site is drawn for its shops (`js/shell/venue-campus.js`, `js/buildings.js` `setCampusFeatures`, `js/app.js` `campusVenues`): a published footprint keeps its place, only other site buildings join it. A province at zero has no map label; it keeps its colour, legend swatch and table row (`js/map-layers.js` `labelledAreas`). A listing's district reads “เขต…” in Bangkok and “อ.…” elsewhere (`js/model.js` `districtLabel`), and on the English page its province turns English.
 - Since release 0.2.10 (citymeter-shell 0.8.0, 2026-12-25): `installPlaceBuildings` and `buildingWords` in `js/shell/venue-campus.js` (a pin and its 3D building), `js/shell/subareas.js` and `subareas.css` (province → district → subdistrict); this page does not use them yet.
 - Since release 0.2.11 (citymeter-shell 0.8.1, 2026-12-25, at the owner's request) the dataset picker also lists Resident, in Living.
+- Since release 0.2.12 (citymeter-shell 0.8.2, 2026-12-25, at the owner's request) the dataset picker also lists Road Accessibility, in Living.
 
 ## Releases
 
