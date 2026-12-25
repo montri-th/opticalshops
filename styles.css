@@ -513,8 +513,8 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
 }
 .map-panel.is-tight .map-legend, .map-panel.is-tight .map-status { display: none; }
 /* At detail zoom the choropleth is off, so its legend steps step aside; pins and buildings remain explained. */
-.map-panel.is-detail-zoom #legend-areas { display: none; }
-@media (max-width: 760px) and (orientation: portrait) { .map-panel.is-detail-zoom .map-legend { display: none; } }
+.map-panel.is-detail-zoom:not(.is-by-subarea) #legend-areas { display: none; }
+@media (max-width: 760px) and (orientation: portrait) { .map-panel.is-detail-zoom:not(.is-by-subarea) .map-legend { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0s !important; transition-duration: 0s !important; }
 }
@@ -547,3 +547,15 @@ button.kind-row:hover { background: var(--surface-alt); }
 .gap-list .rank-value small { display: block; font-size: 11px; color: var(--text-metadata); }
 
 .place-switch { margin-top: 6px; }
+
+/* ---------- เขต/อำเภอ and แขวง/ตำบล (js/area-panel.js; the shared parts: subareas.css) ---------- */
+.area-brands { list-style: none; margin: 0; padding: 0; display: grid; }
+.area-brands li { border-bottom: 1px solid var(--border-hairline); }
+.area-brand { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 0; background: none; text-align: left; white-space: normal; }
+.area-brand > .area-brand-name:first-child { grid-column: 1 / 3; }
+.area-brand:hover { background: var(--surface-alt); }
+.area-brand-name { font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.area-brand-name small { display: block; font-size: 12px; font-weight: 400; color: var(--text-metadata); }
+.area-brand > .data-number { font-size: 15px; }
+.legend-step .legend-unknown { background: repeating-linear-gradient(135deg, var(--data-no-data) 0 3px, var(--border-emphasis) 3px 4px); }
+.legend-steps > .legend-step.ramp-zero { margin-inline-start: 8px; }

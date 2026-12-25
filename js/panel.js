@@ -58,7 +58,7 @@ export function sourceLink(row, field, label, {brief = false} = {}) {
 /** Where a venue's record comes from, in words (data/optical.json centers[].source): a CityMETER record has no public page of its own. */
 export const venueSource = source => (/^CityMETER shopping centre record$/.test(source || '') ? '<span class="hint">ข้อมูลสถานที่จากระเบียนศูนย์การค้าของ CityMETER</span>' : '');
 
-function thaiDate(iso) {
+export function thaiDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
   const [y, m, d] = iso.split('-').map(Number);
   const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -97,7 +97,7 @@ function segmentBars(segmentMix, totalBrands) {
  * focusMode: 'auto' (default — the top areas carry the detail, the rest is quiet),
  * 'explicit' (user-chosen areas) or 'none' (every area in detail).
  */
-export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = []}) {
+export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], areaList = '', boundary = ''}) {
   const unplaced = summary.pos - summary.mapped;
   const count = insight.areas.length;
   const share = insight.totalBrands ? Math.round(insight.share) : 0;
@@ -157,7 +157,7 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
     ${metricTile(summary.centers.length, 'สถานที่', 'venue')}
     ${metricTile(overview.areaCount, 'ย่าน', 'area')}
   </section>`;
-  return `${aha}${metrics}${provinceList}${rankList}<p class="hint panel-foot">Optical Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}${unplaced ? ` · ไม่มีพิกัด ${num(unplaced)} สาขา` : ''}</p>`;
+  return `${aha}${metrics}${areaList}${provinceList}${rankList}<p class="hint panel-foot"><span>Optical Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}${unplaced ? ` · ไม่มีพิกัด ${num(unplaced)} สาขา` : ''}</span>${boundary ? ` · <span>${esc(boundary)}</span>` : ''}</p>`;
 }
 
 /* ---------- Neighborhood profile ---------- */

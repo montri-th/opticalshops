@@ -35,7 +35,7 @@ const kindLabel = kind => GROUP_KINDS[kind]?.th || '';
 
 /* ---------- Overview ---------- */
 
-export function renderGroupOverview({insight, summary, focusMode = 'auto', areaModel, asOf, builtOn = '', provinces = [], gaps = [], gapTotal = 0}) {
+export function renderGroupOverview({insight, summary, focusMode = 'auto', areaModel, asOf, builtOn = '', provinces = [], gaps = [], gapTotal = 0, areaList = '', boundary = ''}) {
   const top = insight.areas[0];
   const share = Math.round(insight.share);
   let aha;
@@ -117,7 +117,7 @@ export function renderGroupOverview({insight, summary, focusMode = 'auto', areaM
     ${insight.place === 'mall' ? metricTile(insight.mallVenues, 'สถานที่', 'venue') : metricTile(gapTotal, 'ตลาดยังไม่มีร้านแว่น', 'venue')}
   </section>`;
   const unplaced = summary.pos - summary.mapped;
-  return `${aha}${metrics}${kindList}${rankList}${gapList}${provinceList}<p class="hint panel-foot">Optical Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}${builtOn ? ` · คำนวณกลุ่ม ${esc(thaiDate(builtOn))}` : ''}${unplaced ? ` · ไม่มีพิกัด ${num(unplaced)} สาขา` : ''}</p>`;
+  return `${aha}${metrics}${areaList}${kindList}${rankList}${gapList}${provinceList}<p class="hint panel-foot">Optical Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}${builtOn ? ` · คำนวณกลุ่ม ${esc(thaiDate(builtOn))}` : ''}${unplaced ? ` · ไม่มีพิกัด ${num(unplaced)} สาขา` : ''}</p>`;
 }
 
 /* ---------- One group ---------- */
