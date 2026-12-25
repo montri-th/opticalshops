@@ -1,0 +1,11 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "opticalshops",
+ "builtOn": "2026-12-26",
+ "sources": [
+  {"id": "listings", "th": "สาขาร้านแว่น · ทะเบียนวิจัย CityMETER", "en": "Optical shops · CityMETER research register", "cycle": "round", "newest": "2026-10-25", "readOn": "2026-12-19", "lateAfterDays": 365, "lane": "B", "uses": ["count", "map", "answer", "ranking"], "from": {"newest": "data/optical.json#meta.asOf", "readOn": "data/optical.json#meta.readOn", "cycle": "DATA_METHOD.md: “esearch master”"}, "files": ["data/groups.geojson"]},
+  {"id": "neighbourhoods", "th": "ขอบเขตย่าน · ทะเบียนย่านกลาง CityMETER", "en": "Neighbourhood outlines · CityMETER central neighbourhood registry", "cycle": "round", "newest": null, "readOn": "2026-12-19", "lateAfterDays": 365, "lane": "B", "uses": ["rank-title"], "from": {"readOn": "data/neighborhoods.geojson#metadata.checkedOn", "cycle": "DATA_METHOD.md: “ทะเบียนย่านกลาง”"}},
+  {"id": "market-anchors", "th": "ร้านสะดวกซื้อ ร้านยา โรงพยาบาล สถานี และศูนย์การค้า ที่ใช้หาตลาดซึ่งยังไม่มีร้านแว่น · เดโม CityMETER", "en": "Grocery stores, pharmacies, hospitals, stations and centres behind “markets without an optical shop” · CityMETER demos", "cycle": "unknown", "newest": null, "readOn": null, "lateAfterDays": null, "lane": "B", "uses": ["gap-list"], "from": {}, "files": ["data/market-gaps.json"]}
+ ],
+ "noFigures": {"data/brand-logos.json": "logos", "data/provinces.geojson": "outlines and names of areas and lines", "data/venue-buildings.geojson": "shapes of buildings and grounds", "data/venue-logos.json": "logos"}
+}

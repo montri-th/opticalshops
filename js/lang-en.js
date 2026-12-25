@@ -261,7 +261,7 @@ export default {
     'เปรียบเทียบแบรนด์เฉพาะย่านและแบรนด์ที่พบร่วมกัน': 'Compare brands only in one neighbourhood with brands found elsewhere too',
     // help
     'เส้นทาง': 'Path',
-    'ประเทศไทย › จังหวัด › ย่าน › สถานที่ — กดระดับใดก็ได้เพื่อย้อนกลับ': 'Thailand › province › neighbourhood › venue — select any level to go back',
+    'ประเทศไทย › จังหวัด › เขต/อำเภอ › แขวง/ตำบล หรือย่าน › สถานที่ — กดระดับใดก็ได้เพื่อย้อนกลับ': 'Thailand › province › district › subdistrict, or neighbourhood › venue — select any level to go back',
     'สีย่านและกรอบจังหวัด': 'Neighbourhood colours and province frames',
     'สีเข้ม = แบรนด์มาก (41 ระดับตามลำดับค่า ตัวเลขอยู่ในคำอธิบายมุมล่างซ้าย) ย่านนอกโฟกัสเหลือเส้นขอบ · เมื่อซูมออกทั้งประเทศ จังหวัดที่มีร้านแว่นจะมีกรอบและป้าย กดเพื่อเจาะลงจังหวัด': 'Darker = more brands (41 steps by rank; the numbers are in the key at the lower left); neighbourhoods out of focus keep only their outline · zoomed out to the whole country, provinces with optical shops get a frame and a label; select one to go down into it',
     'อาคาร': 'Buildings',
@@ -270,6 +270,7 @@ export default {
     'กราฟและตาราง': 'Charts and table',
     'Tab ไปยังปุ่ม · ลูกศรเลื่อนระหว่างหมุด · Enter เลือก · Escape ปิด': 'Tab to the buttons · arrows move between pins · Enter selects · Escape closes',
     'เว็บ Optical Shops': 'Optical Shops site',
+    'เส้นทางพื้นที่: ประเทศไทย › จังหวัด › เขต/อำเภอ › แขวง/ตำบล › ย่าน': 'Area path: Thailand › province › district › subdistrict › neighbourhood',
     'เส้นทางพื้นที่: ประเทศไทย › จังหวัด › ย่าน': 'Area path: Thailand › province › neighbourhood',
     'ร้านแว่น': 'Optical shops',
     // กลุ่มร้านแว่น lens (0.2.0)

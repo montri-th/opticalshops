@@ -96,12 +96,12 @@ export function installProvinceLayers(map, geojson, {onSelect} = {}) {
   let current = {provinces: [], classes: null, zeroCount: 0};
 
   /** rows: the filtered scope WITHOUT the province filter, so every frame keeps its own count; selectedCode: the จังหวัด filter. */
-  function update({rows = [], selectedCode = '', visible = true} = {}) {
+  function update({rows = [], selectedCode = '', visible = true, open = false} = {}) {
     current = buildProvinceModel(rows, geojson);
     for (const p of current.provinces) { p.selected = p.code === selectedCode; p.quiet = Boolean(selectedCode) && !p.selected; }
     const features = current.provinces.map(p => ({
       type: 'Feature', id: p.code, geometry: p.feature.geometry,
-      properties: {code: p.code, name: p.name, brands: p.brands, pos: p.pos, state: p.state, fill: p.fill, filled: p.quiet ? 0 : 1, quiet: p.quiet ? 1 : 0, selected: p.selected ? 1 : 0},
+      properties: {code: p.code, name: p.name, brands: p.brands, pos: p.pos, state: p.state, fill: p.fill, filled: p.quiet || (open && p.selected) ? 0 : 1, quiet: p.quiet ? 1 : 0, selected: p.selected ? 1 : 0},
     }));
     map.getSource(SOURCE)?.setData({type: 'FeatureCollection', features});
     for (const id of Object.values(PROVINCE_LAYERS)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
