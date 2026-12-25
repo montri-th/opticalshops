@@ -17,6 +17,7 @@
 import {SEGMENTS, SEGMENT_SHORT, districtLabel, hasPoint, provinceByName} from './model.js';
 import {brandLogoMarkup, getBrandLogo} from './brand-logos.js';
 import {venueLogoMarkup, getVenueLogo} from './venue-logos.js';
+import {LANG} from './shell/i18n.js';
 
 const NUMBER = new Intl.NumberFormat('th-TH', {maximumFractionDigits: 0});
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -220,7 +221,8 @@ export function renderVenue(v) {
 
 /* ---------- Store ---------- */
 
-export function renderStore(d) {
+/** `building`: the line that says which building on the map is the shop's (js/app.js buildingLine); null: none, as in a mall. */
+export function renderStore(d, {building = null} = {}) {
   if (!d) return '';
   const r = d.row;
   const logo = getBrandLogo(r.brand);
@@ -243,6 +245,7 @@ export function renderStore(d) {
       <p class="store-status">${statusPill(d.status)}</p>
       <dl class="facts">
         <dt>สถานที่</dt><dd class="fact-venue">${r.venue ? venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'}) : ''}<span>${r.venue ? (d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)) : esc(d.channel)}${r.unitFloor ? ` · ชั้น/ยูนิต ${esc(r.unitFloor)}` : ''}</span></dd>
+        ${building == null ? '' : `<dt>${LANG === 'en' ? 'Building' : 'อาคาร'}</dt><dd id="store-building" aria-live="polite">${esc(building)}</dd>`}
         <dt>พื้นที่</dt><dd>${esc(where) || 'แหล่งไม่ระบุจังหวัด'}</dd>
         <dt>${AREA.label}</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : hasPoint(r) ? AREA.outside : 'ยังไม่มีพิกัด'}</dd>
         <dt>แหล่ง</dt><dd>${esc(d.evidence || '—')}${d.review ? `<br><span class="hint">${esc(d.review)}</span>` : ''}</dd>

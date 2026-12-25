@@ -16,7 +16,7 @@ const found = (lon, lat, k = 0) => ({type: 'Feature', geometry: {type: 'Polygon'
 function fakeMap() {
   const sources = new Map(), layers = new Set();
   return {data: id => sources.get(id)?.data, addSource: (id, s) => sources.set(id, {data: s.data, setData(d) { this.data = d; }}), getSource: id => sources.get(id),
-    addLayer: l => layers.add(l.id), getLayer: id => layers.has(id), setLayoutProperty() {}, setPaintProperty() {}, on() {}, off() {}, removeLayer: id => layers.delete(id), removeSource: id => sources.delete(id), getCanvas: () => ({style: {}}), sources};
+    addLayer: l => layers.add(l.id), getLayer: id => layers.has(id), getZoom: () => 16, setLayoutProperty() {}, setPaintProperty() {}, on() {}, off() {}, removeLayer: id => layers.delete(id), removeSource: id => sources.delete(id), getCanvas: () => ({style: {}}), sources};
 }
 const rows = [{id: 'a1', brand: 'A', venue: 'Mall One', mallId: 'M1'}, {id: 'b1', brand: 'B', venue: 'Mall One', mallId: 'M1'}, {id: 'c1', brand: 'C', venue: 'Street', mallId: ''}];
 const venue = {id: 'M1', label: 'Mall One', rowIds: ['a1', 'b1']};
@@ -55,4 +55,17 @@ test('the page asks for the campus of every mall on view, at the mall’s own po
   assert.match(app, /hosts: \w+\.flatMap\(f => \(f\._ring \? \[f\._ring\] : outerRings\(f\)\)\)/, 'the grey context leaves out the campus, not a neighbour that shares a wall');
   assert.match(app, /const detailRows = \(\) => \(venueLevel\(\) \? venueRows\(state\.scopeRows\) : state\.rows\);/, 'an open mall shows its own shops and buildings also outside the areas in focus');
   assert.match(text('index.html'), /"\.\/js\/shell\/venue-campus\.js": "\.\/js\/shell\/venue-campus\.js\?v=/);
+});
+
+test('an open shop that stands alone is looked at as one in a mall is: its building lit and framed, no lit mall beside it, and the card says how it was found', () => {
+  const app = text('js/app.js'), panel = text('js/panel.js'), pins = text('js/pins.js');
+  assert.match(app, /const aloneOpen = \(\) => state\.panel\.mode === 'store' && standsAlone\(rowById\(state\.panel\.id\)\);/);
+  assert.match(app, /state\.placeBuildings\?\.update\(\{places: lonePlaces\(\)\}\);/, 'only the open shop is looked for');
+  assert.match(app, /const litRows = \(\) => \(aloneOpen\(\) \? \[\] : detailRows\(\)\);/, 'no mall is lit beside it');
+  assert.match(app, /twoPoint: state\.twoPoint && placeLevel\(\) && !sheetOpen\(\)/, 'the same camera for both kinds of open place');
+  assert.match(app, /b\.disabled = !state\.view3d \|\| !placeLevel\(\);/, 'the eye-angle control works for it');
+  assert.match(app, /\.\.\.LOOK\.frameOnOpen\('lone'\)/, 'its frame is the family’s, not a number of this page');
+  assert.match(app, /buildingWords\(s, \{lang: LANG\}\)/);
+  assert.match(panel, /<dd id="store-building" aria-live="polite">\$\{esc\(building\)\}<\/dd>/);
+  assert.match(pins, /projectPoint\(map, roof\.at\)/, 'its pin stands on the roof');
 });

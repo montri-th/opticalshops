@@ -11,6 +11,7 @@
 import {hasPoint, isClosed, SEGMENTS} from './model.js';
 import {brandLogoMarkup, getBrandLogo} from './brand-logos.js';
 import {frameChrome} from './frame-geometry.js';
+import {projectPoint} from './camera.js';
 
 export const MAX_LOGOS = 250;
 /** Logos (and full-size pins) only from this zoom: the 3D overview stays calm. */
@@ -105,8 +106,10 @@ export function placeBrandLogos(points, bounds, {limit = MAX_LOGOS, width = 60, 
  * options.reservedBottom(): px at the bottom of the map that overlays cover.
  * options.onSelect(row): called when a pin is activated.
  * options.onLayout(stats): visible pin/logo counts after each layout.
+ * options.roofOf(row): {at: [lon, lat, metres], apart} of the drawn building a pin stands on, or null; `apart`: the building
+ * is not the one its own point stands in, so a line shows where that point is.
  */
-export function installStorePins(map, container, {onSelect, onLayout, reservedBottom = () => 90, labelBoxes = null} = {}) {
+export function installStorePins(map, container, {onSelect, onLayout, reservedBottom = () => 90, roofOf = null, labelBoxes = null} = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'store-pin-overlay';
   overlay.setAttribute('aria-label', 'หมุดสาขา ใช้ลูกศรเลือกหมุดถัดไป');
@@ -149,10 +152,11 @@ export function installStorePins(map, container, {onSelect, onLayout, reservedBo
     overlay.classList.toggle('is-midzoom', zoom >= 12 && zoom < 14);
     const projected = [];
     for (const e of entries) {
-      const p = map.project([e.row.longitude, e.row.latitude]);
-      const visible = isSourceVisible(p, bounds);
+      const roof = roofOf?.(e.row), p = roof ? projectPoint(map, roof.at) : map.project([e.row.longitude, e.row.latitude]);
+      // The open shop's pin stands beside a label or a button that covers its place, never under it.
+      const visible = isSourceVisible(p, bounds) || (e.row.id === selectedId && inside(p, bounds));
       if (e.shown !== visible) { e.button.hidden = !visible; e.shown = visible; }
-      if (visible) projected.push({id: e.row.id, x: p.x, y: p.y, entry: e, brandKey: e.brandKey, hasLogo: e.hasLogo, logoRatio: e.logoRatio});
+      if (visible) projected.push({id: e.row.id, x: p.x, y: p.y, entry: e, brandKey: e.brandKey, hasLogo: e.hasLogo, logoRatio: e.logoRatio, apart: Boolean(roof?.apart)});
     }
     const pitch = zoom >= 13 ? 9 : zoom >= 11 ? 5 : zoom >= 8 ? 3 : 1.5;
     const maxOffset = zoom >= 13 ? 40 : zoom >= 11 ? 24 : zoom >= 8 ? 14 : 8;
@@ -196,9 +200,10 @@ export function installStorePins(map, container, {onSelect, onLayout, reservedBo
     const focus = placed.find(p => p.id === (hoveredId || selectedId));
     svg.style.display = focus ? '' : 'none';
     if (focus) {
-      for (const [k, v] of Object.entries({x1: focus.anchorX, y1: focus.anchorY, x2: focus.x, y2: focus.y})) leader.setAttribute(k, v);
-      anchor.setAttribute('cx', focus.anchorX);
-      anchor.setAttribute('cy', focus.anchorY);
+      const from = focus.apart ? map.project([focus.entry.row.longitude, focus.entry.row.latitude]) : {x: focus.anchorX, y: focus.anchorY};
+      for (const [k, v] of Object.entries({x1: from.x, y1: from.y, x2: focus.x, y2: focus.y})) leader.setAttribute(k, v);
+      anchor.setAttribute('cx', from.x);
+      anchor.setAttribute('cy', from.y);
     }
     const focusCount = placed.filter(p => !p.entry.context).length;
     const data = {visiblePins: String(focusCount), contextPins: String(placed.length - focusCount), visibleLogos: String(labels.size), logoLimit: String(MAX_LOGOS)};
