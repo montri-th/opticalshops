@@ -201,7 +201,6 @@ export function filterRows(rows, f = {}) {
     if (f.owner && r.owner !== f.owner) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.channel && r.channel !== f.channel) return false;
-    if (f.where && r.place !== f.where) return false;
     if (f.venue && r.venue !== f.venue) return false;
     if (f.mallId && r.mallId !== f.mallId) return false;
     if (f.mallIds && !f.mallIds.has(r.mallId)) return false;

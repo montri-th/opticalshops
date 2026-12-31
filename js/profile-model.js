@@ -28,10 +28,10 @@ const uniq = values => [...new Set(values.filter(Boolean))];
 export function describeGeometry(row = {}) {
   const role = text(row.geometryRole), placed = text(row.placed), status = text(row.geometryStatus);
   if (row.pointWithheld === 'approximate' || placed === 'approx') {
-    return {level: 'approx', label: 'ตำแหน่งแนวหน้าร้านโดยประมาณ', note: 'ใช้นับย่านและกลุ่มเท่านั้น ไม่แสดงเป็นจุดหรือทางเข้าบนแผนที่'};
+    return {level: 'approx', label: 'ตำแหน่งแนวหน้าร้านโดยประมาณ', note: 'ใช้นับย่านเท่านั้น ไม่แสดงเป็นจุดหรือทางเข้าบนแผนที่'};
   }
   if (row.pointWithheld === 'rights') {
-    return {level: 'withheld', label: 'มีจุดสำหรับนับ แต่ไม่แสดงบนแผนที่', note: 'ยังไม่ยืนยันสิทธิ์เผยแพร่จุดนี้ · ใช้นับย่านและกลุ่มเท่านั้น'};
+    return {level: 'withheld', label: 'มีจุดสำหรับนับ แต่ไม่แสดงบนแผนที่', note: 'ยังไม่ยืนยันสิทธิ์เผยแพร่จุดนี้ · ใช้นับย่านเท่านั้น'};
   }
   if (!hasPoint(row)) {
     const why = /held|conflict/.test(status) ? 'พิกัดจากแหล่งขัดกับที่อยู่ จึงยังไม่ใช้' : /viewport/.test(status) ? 'แหล่งให้แค่กึ่งกลางหน้าแผนที่ ไม่ใช่จุดร้าน'

@@ -30,7 +30,6 @@ export const NEIGHBOURHOOD_CREDIT = Object.freeze({
 export const FILL_MAX_ZOOM = 14.5;
 const SOURCE = 'neighborhoods';
 const LAYERS = {fill: 'neighborhood-fill', zero: 'neighborhood-zero-outline', outline: 'neighborhood-outline', selected: 'neighborhood-selected'};
-const areaId = f => f.id || f.properties?.id;
 
 function cssVar(name, fallback) {
   const value = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : '';
@@ -65,21 +64,9 @@ export function buildAreaModel(rows, geojson, {metric = 'brands'} = {}) {
   return {areas, classes, metric, zeroCount: areas.filter(a => a.state === 'measured_zero').length};
 }
 
-/**
- * กลุ่มร้านแว่น outlines: the kind of a group shows in its line, never in its colour (the colour is the count's):
- * a venue group solid, a market group dashed, a roadside group dotted. The credit says the outlines are computed
- * from the shops' points, not drawn.
- */
-export const GROUP_CREDIT = Object.freeze({
-  th: 'กลุ่มร้านแว่น: คำนวณจากจุดร้าน · ตลาดจากทะเบียนสถานที่ CityMETER',
-  en: 'Optical-shop groups: computed from shop points · markets from the CityMETER venue registry',
-});
-const KIND_DASH = {venue: null, market: [3, 2], roadside: [0.8, 1.6]};
-
-export function installNeighborhoodLayers(map, geojson, {onSelect, credit = NEIGHBOURHOOD_CREDIT, metric = 'brands', kinds = false} = {}) {
+export function installNeighborhoodLayers(map, geojson, {onSelect} = {}) {
   const beforeId = firstLineLayerId(map);
-  map.addSource(SOURCE, {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'id', attribution: credit[LANG === 'en' ? 'en' : 'th']});
-  const layerIds = {...LAYERS};
+  map.addSource(SOURCE, {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'id', attribution: NEIGHBOURHOOD_CREDIT[LANG === 'en' ? 'en' : 'th']});
   const outlineColor = () => ['case', ['==', ['get', 'quiet'], 1], cssVar('--border-default', '#C9D0CB'), cssVar('--border-emphasis', '#7D877F')];
   map.addLayer({
     id: LAYERS.fill, type: 'fill', source: SOURCE, maxzoom: FILL_MAX_ZOOM,
@@ -92,16 +79,7 @@ export function installNeighborhoodLayers(map, geojson, {onSelect, credit = NEIG
     paint: {'line-color': cssVar('--data-zero-outline', '#7D877F'), 'line-width': 2},
   }, beforeId);
   const outlineWidth = ['interpolate', ['linear'], ['zoom'], 10, 1, 14, ['case', ['==', ['get', 'quiet'], 1], 1, 1.6], 17, ['case', ['==', ['get', 'quiet'], 1], 1, 2.2]];
-  if (kinds) {
-    delete layerIds.outline;
-    for (const [kind, dash] of Object.entries(KIND_DASH)) {
-      const id = `${LAYERS.outline}-${kind}`;
-      layerIds[`outline-${kind}`] = id;
-      map.addLayer({id, type: 'line', source: SOURCE, filter: ['==', ['get', 'kind'], kind], paint: {'line-color': outlineColor(), 'line-width': outlineWidth, ...(dash ? {'line-dasharray': dash} : {})}});
-    }
-  } else {
-    map.addLayer({id: LAYERS.outline, type: 'line', source: SOURCE, paint: {'line-color': outlineColor(), 'line-width': outlineWidth, 'line-dasharray': [3, 2]}});
-  }
+  map.addLayer({id: LAYERS.outline, type: 'line', source: SOURCE, paint: {'line-color': outlineColor(), 'line-width': outlineWidth, 'line-dasharray': [3, 2]}});
   map.addLayer({
     id: LAYERS.selected, type: 'line', source: SOURCE,
     filter: ['==', ['get', 'selected'], 1],
@@ -124,7 +102,7 @@ export function installNeighborhoodLayers(map, geojson, {onSelect, credit = NEIG
    * focused part without recolouring any data value.
    */
   function update({rows = [], selectedId = '', visible = true, focusIds = []} = {}) {
-    current = buildAreaModel(rows, geojson, {metric});
+    current = buildAreaModel(rows, geojson);
     const focus = new Set(selectedId ? [selectedId] : focusIds);
     const focusMode = focus.size > 0;
     for (const a of current.areas) { a.focused = !focusMode || focus.has(a.id); a.quiet = focusMode && !focus.has(a.id); a.inFocus = focusMode && focus.has(a.id); }
@@ -133,23 +111,23 @@ export function installNeighborhoodLayers(map, geojson, {onSelect, credit = NEIG
       properties: {id: a.id, name: a.name, brands: a.brands, pos: a.pos, kind: a.feature.properties?.kind || '', state: a.state, fill: a.fill, filled: a.focused ? 1 : 0, quiet: a.quiet ? 1 : 0, selected: a.id === selectedId || (focusIds.includes(a.id) && !selectedId) ? 1 : 0},
     }));
     map.getSource(SOURCE)?.setData({type: 'FeatureCollection', features});
-    for (const id of Object.values(layerIds)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    for (const id of Object.values(LAYERS)) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
     return current;
   }
 
   function retheme() {
-    for (const id of Object.values(layerIds)) if (id.startsWith(LAYERS.outline) && map.getLayer(id)) map.setPaintProperty(id, 'line-color', outlineColor());
+    for (const id of Object.values(LAYERS)) if (id.startsWith(LAYERS.outline) && map.getLayer(id)) map.setPaintProperty(id, 'line-color', outlineColor());
     if (map.getLayer(LAYERS.selected)) map.setPaintProperty(LAYERS.selected, 'line-color', cssVar('--map-selected-stroke', '#176B82'));
     if (map.getLayer(LAYERS.zero)) map.setPaintProperty(LAYERS.zero, 'line-color', cssVar('--data-zero-outline', '#7D877F'));
   }
 
   function dispose() {
     if (onSelect) { map.off('click', LAYERS.fill, select); map.off('mouseenter', LAYERS.fill, pointer); map.off('mouseleave', LAYERS.fill, unpointer); }
-    for (const id of Object.values(layerIds)) if (map.getLayer(id)) map.removeLayer(id);
+    for (const id of Object.values(LAYERS)) if (map.getLayer(id)) map.removeLayer(id);
     if (map.getSource(SOURCE)) map.removeSource(SOURCE);
   }
 
-  return {update, retheme, dispose, model: () => current, layerIds};
+  return {update, retheme, dispose, model: () => current, layerIds: LAYERS};
 }
 
 /**
@@ -173,8 +151,6 @@ export const QUIET_LABEL_MIN_ZOOM = 13.2;
 export const FOCUS_LABEL_MIN_ZOOM = 9.5;
 
 const brandsFirst = {count: a => a.brands, describe: (a, verb) => `${a.name}: ${a.brands} แบรนด์, ${a.pos} สาขา ${verb}`, tip: a => `${a.name} · ${a.brands} แบรนด์ · ${a.pos} สาขา`};
-/** Labels for an area set read by shops (กลุ่มร้านแว่น): the badge is the number of shops. */
-export const SHOPS_FIRST = Object.freeze({count: a => a.pos, describe: (a, verb) => `${a.name}: ${a.pos} สาขา, ${a.brands} แบรนด์ ${verb}`, tip: a => `${a.name} · ${a.pos} สาขา · ${a.brands} แบรนด์`});
 
 /**
  * The areas that get a label: those that hold an outlet in the rows on view (every filter and the search applied), and the

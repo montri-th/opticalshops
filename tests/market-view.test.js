@@ -12,7 +12,7 @@ const PAGES = [
   {dir: '', dataset: 'opticalshops', item: 'store', levels: 'PDS', deep: true, other: "another view", mounts: 1, areas: '', modes: {"P": "overview", "D": "area", "S": "area"},
     centre: true, keeps: {},
     head: true, fold: "", first: '',
-    world: w => ({...w.shop, ...w.places, filterRows: (rows, f) => rows.filter(r => !r.dup && (!f.province || r.province === f.province)), state: {gaps: [], panel: w.panel, data: {rows: w.rows, centers: [{id: 'uuid-1', externalId: 'SC-1'}]}}})},
+    world: w => ({...w.shop, ...w.places, filterRows: (rows, f) => rows.filter(r => !r.dup && (!f.province || r.province === f.province)), state: {panel: w.panel, data: {rows: w.rows, centers: [{id: 'uuid-1', externalId: 'SC-1'}]}}})},
 ];
 
 /** Every area of the packs: a province, its districts, and the subdistricts of each. */
