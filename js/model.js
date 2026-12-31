@@ -197,6 +197,8 @@ export function filterRows(rows, f = {}) {
   return rows.filter(r => {
     if (cohort !== 'all' && r.cohort !== cohort) return false;
     if (f.segment && r.segment !== f.segment) return false;
+    if (f.brand && r.brandId !== f.brand && r.brand !== f.brand) return false;
+    if (f.owner && r.owner !== f.owner) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.channel && r.channel !== f.channel) return false;
     if (f.where && r.place !== f.where) return false;

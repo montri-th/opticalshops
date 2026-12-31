@@ -48,19 +48,23 @@ export function buildProvinceModel(rows, geojson) {
     e.brands.add(r.brand); e.pos++;
     byCode.set(p.code, e);
   }
+  // One brand or one company left: a province says its shops, not “1 brand”.
+  const list = rows || [], places = list.length > 0 && (list.every(r => r.brand === list[0].brand) || Boolean(list[0].owner) && list.every(r => r.owner === list[0].owner));
   const provinces = features.map(f => {
     const code = f.id || f.properties?.code;
     const meta = PROVINCES.find(p => p.code === code) || {code, th: f.properties?.name || code, en: f.properties?.nameEn || code};
     const e = byCode.get(code);
-    return {id: code, code, name: meta.th, nameEn: meta.en, brands: e ? e.brands.size : 0, pos: e ? e.pos : 0, feature: f};
+    return {id: code, code, name: meta.th, nameEn: meta.en, brands: e ? e.brands.size : 0, pos: e ? e.pos : 0, value: e ? (places ? e.pos : e.brands.size) : 0, places, feature: f};
   });
-  const classes = buildCountClasses(provinces.map(p => p.brands));
-  for (const p of provinces) { const c = classify(p.brands, classes); p.state = c.state; p.fill = c.fill; p.ink = c.ink; p.outline = c.outline || null; }
-  return {provinces, classes, zeroCount: provinces.filter(p => p.state === 'measured_zero').length};
+  const classes = buildCountClasses(provinces.map(p => p.value));
+  for (const p of provinces) { const c = classify(p.value, classes); p.state = c.state; p.fill = c.fill; p.ink = c.ink; p.outline = c.outline || null; }
+  return {provinces, classes, places, zeroCount: provinces.filter(p => p.state === 'measured_zero').length};
 }
 
 /** The provinces of a model that hold something, most brands first, then most outlets: the panel's province list. */
-export const provinceRanking = model => (model?.provinces || []).filter(p => p.brands > 0).sort((a, b) => b.brands - a.brands || b.pos - a.pos);
+export const provinceRanking = model => (model?.provinces || []).filter(p => p.brands > 0).sort((a, b) => b.value - a.value || b.brands - a.brands || b.pos - a.pos);
+/** The number a province's label shows and the words it is read with. */
+export const PROVINCE_COUNT = Object.freeze({count: a => a.value, describe: (a, verb) => `${a.name}: ${a.places ? `${a.pos} สาขา` : `${a.brands} แบรนด์, ${a.pos} สาขา`} ${verb}`, tip: a => `${a.name} · ${a.places ? `${a.pos} สาขา` : `${a.brands} แบรนด์ · ${a.pos} สาขา`}`});
 
 export function installProvinceLayers(map, geojson, {onSelect} = {}) {
   const beforeId = firstLineLayerId(map);

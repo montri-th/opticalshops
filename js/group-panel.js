@@ -35,7 +35,7 @@ const kindLabel = kind => GROUP_KINDS[kind]?.th || '';
 
 /* ---------- Overview ---------- */
 
-export function renderGroupOverview({insight, summary, focusMode = 'auto', areaModel, asOf, builtOn = '', provinces = [], gaps = [], gapTotal = 0, areaList = '', boundary = ''}) {
+export function renderGroupOverview({stands = '', insight, summary, focusMode = 'auto', areaModel, asOf, builtOn = '', provinces = [], gaps = [], gapTotal = 0, areaList = '', boundary = ''}) {
   const top = insight.areas[0];
   const share = Math.round(insight.share);
   let aha;
@@ -69,6 +69,8 @@ export function renderGroupOverview({insight, summary, focusMode = 'auto', areaM
       <p class="aha-copy"><strong class="data-number">${num(insight.near)}</strong> จาก ${num(insight.outside)} สาขานอกห้าง${top ? `<br>กลุ่มตลาดที่มีร้านแว่นมากที่สุด: <button type="button" class="link-button" data-action="select-area" data-id="${esc(top.id)}">${esc(top.name)}</button> <span class="data-number">${num(top.pos)}</span> สาขา` : ''}</p>
       <div class="aha-actions">${toggle}<button type="button" data-action="open-charts" class="btn quiet">เปรียบเทียบกลุ่ม</button></div></section>`;
   }
+  // One brand or one company: where its places are first, then how near a market its shops stand (js/shell/subject.js).
+  if (stands) aha = stands + (summary.pos && insight.outside && focusMode !== 'explicit' ? aha : '');
   const kinds = Object.entries(GROUP_KINDS).map(([kind, k]) => {
     const n = insight.byKind[kind] || {groups: 0, pos: 0};
     const first = insight.ranked.find(a => a.kind === kind);
@@ -107,7 +109,7 @@ export function renderGroupOverview({insight, summary, focusMode = 'auto', areaM
     ${gapTotal > 10 ? `<p class="hint">อีก ${num(gapTotal - 10)} แห่ง แสดงเป็นวงกลมกลวงบนแผนที่</p>` : ''}</section>` : '';
   const provinceList = provinces.length > 1 ? `<section class="panel-section" aria-labelledby="province-title">
     <div class="section-heading">${heading('province', 'จังหวัดที่มีร้านแว่น', 'province-title')}<span class="hint">${num(provinces.length)} จังหวัด</span></div>
-    <ul class="province-list">${provinces.slice(0, 20).map(p => `<li><button type="button" class="province-row" data-action="select-province" data-id="${esc(p.code)}" aria-label="${esc(p.name)} ${num(p.brands)} แบรนด์ ${num(p.pos)} สาขา กดเพื่อดูจังหวัด"><i class="province-swatch" style="background:${esc(p.fill)}" aria-hidden="true"></i><span class="province-name">${esc(p.name)}</span><span class="province-count data-number">${num(p.brands)}<small>แบรนด์ · ${num(p.pos)} สาขา</small></span></button></li>`).join('')}</ul>
+    <ul class="province-list">${provinces.slice(0, 20).map(p => `<li><button type="button" class="province-row" data-action="select-province" data-id="${esc(p.code)}" aria-label="${esc(p.name)} ${num(p.brands)} แบรนด์ ${num(p.pos)} สาขา กดเพื่อดูจังหวัด"><i class="province-swatch" style="background:${esc(p.fill)}" aria-hidden="true"></i><span class="province-name">${esc(p.name)}</span><span class="province-count data-number">${p.places ? `${num(p.pos)}<small>สาขา</small>` : `${num(p.brands)}<small>แบรนด์ · ${num(p.pos)} สาขา</small>`}</span></button></li>`).join('')}</ul>
     ${provinces.length > 20 ? `<p class="hint">อีก ${num(provinces.length - 20)} จังหวัด กดกรอบบนแผนที่หรือเลือกในตัวกรอง</p>` : ''}
   </section>` : '';
   const metrics = `<section class="metrics" aria-label="ตัวเลขรวมของข้อมูลที่เลือก">

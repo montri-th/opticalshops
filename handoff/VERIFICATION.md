@@ -1,5 +1,7 @@
 # Verification record — release 0.2.9 (2026-12-25)
 
+**Release 0.2.17 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, an open record without a point shows the province it is in, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point. New data file: the companies behind 10 brands (`data/brand-groups.json`). This demo's own tests pass.
+
 Contact data and service addresses out of the published files, the province list after a filter change, quotations out of the documents. No row, point or count changes: every outlet, venue, brand and group is the one of 0.2.5.
 
 - `python3 -I scripts/publication_filter.py`: 8 outlets with a LINE page as their source, 6 brand marks (LINE 5 · an account handle 1) and 3 venue marks (LINE) keep their place and name the site; 98 venues and 53 building footprints name the CityMETER source in words; the second id of 360 venues is left out. A second run changes nothing (`--check`).

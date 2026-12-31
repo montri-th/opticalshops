@@ -52,7 +52,7 @@ test('the page asks for the campus of every mall on view, at the mall’s own po
   assert.match(app, /state\.campus\?\.update\(\{venues: campusVenues\(\)\}\);/);
   assert.match(app, /siteId: c\?\.externalId \|\| r\.mallId/);
   assert.match(app, /onChange: \(\{features\}\) => \{ state\.buildings\?\.setCampusFeatures\(features\); updateSpatialLayers\(\); refitVenue\(\); \}/);
-  assert.match(app, /hosts: \w+\.flatMap\(f => \(f\._ring \? \[f\._ring\] : outerRings\(f\)\)\)/, 'the grey context leaves out the campus, not a neighbour that shares a wall');
+  assert.match(app, /hosts: \[\.\.\.\w+\.flatMap\(f => \(f\._ring \? \[f\._ring\] : outerRings\(f\)\)\), \.\.\.litRings\(\)\]/, 'the grey context leaves out the campus, not a neighbour that shares a wall');
   assert.match(app, /const detailRows = \(\) => \(venueLevel\(\) \? venueRows\(state\.scopeRows\) : state\.rows\);/, 'an open mall shows its own shops and buildings also outside the areas in focus');
   assert.match(text('index.html'), /"\.\/js\/shell\/venue-campus\.js": "\.\/js\/shell\/venue-campus\.js\?v=/);
 });
