@@ -33,12 +33,6 @@ const provinceTh = name => provinceByName(name)?.th || name || '';
 const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' && !/(^|\.)github(usercontent)?\.com$/.test(u.hostname) ? u.href : ''; } catch { return ''; } };
 const SEGMENT_ORDER = Object.keys(SEGMENTS);
 const segIndex = id => Math.max(0, SEGMENT_ORDER.indexOf(id) + 1);
-/** The area unit the store card names (the page's lens): a registry ย่าน, or a กลุ่มร้านแว่น (js/groups.js). */
-const AREA = {label: 'ย่าน', outside: 'นอกย่านในทะเบียน'};
-export function setPanelUnit(lens) {
-  Object.assign(AREA, lens === 'group' ? {label: 'กลุ่มร้านแว่น', outside: 'ไม่อยู่ในกลุ่มร้านแว่น'} : {label: 'ย่าน', outside: 'นอกย่านในทะเบียน'});
-}
-
 export function link(url, label, cls = 'source-link') {
   const u = safeURL(url);
   return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
@@ -248,7 +242,7 @@ export function renderStore(d, {building = null} = {}) {
         <dt>สถานที่</dt><dd class="fact-venue">${r.venue ? venueLogoMarkup({mallId: r.mallId, venue: r.venue}, {size: 'md'}) : ''}<span>${r.venue ? (d.center ? `<button type="button" class="link-button" data-action="select-venue" data-id="${esc(r.mallId)}" data-value="${esc(r.venue)}">${esc(r.venue)}</button>` : esc(r.venue)) : esc(d.channel)}${r.unitFloor ? ` · ชั้น/ยูนิต ${esc(r.unitFloor)}` : ''}</span></dd>
         ${building == null ? '' : `<dt>${LANG === 'en' ? 'Building' : 'อาคาร'}</dt><dd id="store-building" aria-live="polite">${esc(building)}</dd>`}
         <dt>พื้นที่</dt><dd>${esc(where) || 'แหล่งไม่ระบุจังหวัด'}</dd>
-        <dt>${AREA.label}</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : hasPoint(r) ? AREA.outside : 'ยังไม่มีพิกัด'}</dd>
+        <dt>ย่าน</dt><dd>${d.area ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(d.area.id)}">${esc(d.area.name)}</button>` : hasPoint(r) ? 'นอกย่านในทะเบียน' : 'ยังไม่มีพิกัด'}</dd>
         <dt>แหล่ง</dt><dd>${esc(d.evidence || '—')}${d.review ? `<br><span class="hint">${esc(d.review)}</span>` : ''}</dd>
         <dt>หมุด</dt><dd>${esc(d.geometry.label)}<br><span class="hint">${esc(d.geometry.note)}${d.coLocated ? ` · ร่วมจุดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
         <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>

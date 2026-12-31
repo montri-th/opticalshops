@@ -79,7 +79,7 @@ test('the province list follows the filter just chosen: the page rebuilds the fr
   const built = update.indexOf('state.provinceModel = provinceModelNow();');
   assert.ok(built > 0 && built < update.indexOf('renderPanel('), 'the model is rebuilt before the panel is drawn');
   assert.match(app, /const listedProvinces = \(\) => \(\$\('province'\)\.value \? \[\] : provinceRanking\(state\.provinceModel\)\);/);
-  assert.equal((app.match(/provinces: listedProvinces\(\)/g) || []).length, 2, 'both overviews');
+  assert.equal((app.match(/provinces: listedProvinces\(\)/g) || []).length, 1, 'the overview');
 });
 
 function fakeMap() {

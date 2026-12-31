@@ -16,5 +16,5 @@ const register = shopRegister({
 export const {SEARCH_KINDS, SEARCH_HEADS, SEARCH_HINT, searchEntries, searchNote, searchAddress} = register;
 
 /** The files the names come from, and how they are read, for the pictures and titles of shared links. */
-export const SEARCH_FILES = Object.freeze({data: 'data/optical.json', neighborhoods: 'data/neighborhoods.geojson', clusters: 'data/groups.geojson', groups: 'data/brand-groups.json'});
+export const SEARCH_FILES = Object.freeze({data: 'data/optical.json', neighborhoods: 'data/neighborhoods.geojson', groups: 'data/brand-groups.json'});
 export const searchContext = files => { unpackPoints(files.data); joinGroups(files.data, files.groups); return files; };

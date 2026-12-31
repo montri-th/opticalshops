@@ -25,15 +25,15 @@ A row has a point only by the master's own evidence or the demo family's host ru
   own     the source's own published point (geometry_status source_point_not_field_verified);
   host    the host complex point the master records (geometry_status host_context_only) — not a shopfront;
   approx  an approximate frontage reference (geometry_status approximate_frontage_reference) — it places the row in its
-          neighbourhood and group, and is never drawn and never an entrance;
+          neighbourhood, and is never drawn and never an entrance;
   venue   the demo family's host rule of 2026-11-29, at the owner's request (MCP_SPATIAL_POLICY
           demo_host_venue_link_owner_approval_20261129): the point of the CityMETER retail venue (01_VENUES, the Shopping Center demo's data/venues.json) the
           official branch listing names, when the master confirms the located-in link and the venue lies in the row's
           province — a reference point, never the shop's own position or entrance.
 A held point (geometry_status source_location_conflict_held) is never used, and no raw source coordinate stands in for
 it. Display and counting are kept apart: an approx point, and a point whose redistribution right GEOCODE_LOG says is not
-yet confirmed (unless the owner cleared it: OWNER_CLEARED_POINTS), still count (neighbourhood, group) but are withheld (`pointWithheld`): the published file carries no
-coordinate for them, and the group builder reads them only from the private side file --private-out, kept outside the
+yet confirmed (unless the owner cleared it: OWNER_CLEARED_POINTS), still count in their neighbourhood but are withheld (`pointWithheld`): the published file carries no
+coordinate for them; the private side file --private-out keeps them, outside the
 repository. Otherwise a row has no point: it stays in the counts of its province and in the table, never a zero of a
 neighbourhood.
 A point more than 5 km outside every province (a wrong pin) is not used.
@@ -134,7 +134,7 @@ def main():
     ap.add_argument('--luxury', required=True)
     ap.add_argument('--read-on', required=True, help='the day the master was exported (YYYY-MM-DD)')
     ap.add_argument('--out', default=str(ROOT / 'data'))
-    ap.add_argument('--private-out', help='side file for the withheld points (outside the repository; read by build-groups.py)')
+    ap.add_argument('--private-out', help='side file for the withheld points (outside the repository)')
     a = ap.parse_args()
     out = Path(a.out)
     cd, sc, lux = Path(a.commercialdistrict), Path(a.shoppingcenter), Path(a.luxury)
@@ -465,7 +465,7 @@ def main():
             'Listings are source observations (official retailer locators, an association directory, manufacturer stockist lists), not field-verified operating shops.',
             'Coverage is what the research collected, not a census of every optical shop in Thailand.',
             'Host and venue points are reference points, not shop entrances or units; an approximate frontage reference counts but is not drawn.',
-            'A point whose redistribution right is not yet confirmed counts in its neighbourhood and group but is not published.',
+            'A point whose redistribution right is not yet confirmed counts in its neighbourhood but is not published.',
             'Public access to a listing does not establish a redistribution or commercial reuse right; brand marks belong to their owners.',
             'Do not infer sales, footfall, income or demand from shop presence.',
         ],
@@ -485,10 +485,10 @@ def main():
         if ROOT.resolve() in priv.parents:
             raise SystemExit('--private-out must lie outside the repository')
         priv.parent.mkdir(parents=True, exist_ok=True)
-        dump(priv, {'note': 'withheld points (approximate frontage, rights not confirmed): for scripts/build-groups.py only; never publish',
+        dump(priv, {'note': 'withheld points (approximate frontage, rights not confirmed): never publish',
                     'masterExportSha256': sha256_file(a.master), 'points': private_points})
     elif private_points:
-        print(f'note: {len(private_points)} withheld points not written (no --private-out); groups will not place them', file=sys.stderr)
+        print(f'note: {len(private_points)} withheld points not written (no --private-out)', file=sys.stderr)
     dump(out / 'neighborhoods.geojson', {'type': 'FeatureCollection', 'name': 'CityMETER central neighbourhood registry (optical subset)', 'metadata': hood_meta, 'features': hoods})
     dump(out / 'provinces.geojson', {'type': 'FeatureCollection', 'metadata': {
         'source': prov_src['metadata'].get('source'), 'sourceRepository': 'https://github.com/montri-th/commercialdistrict',
