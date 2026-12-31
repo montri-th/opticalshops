@@ -1,6 +1,6 @@
 {
   "artifact": "CityMETER Optical Shops — 3D-first, neighbourhood-first map of optical shops in Thailand (built from CityMETER Luxury Brands 0.8.4)",
-  "productVersion": "0.2.17",
+  "productVersion": "0.2.18",
   "updatedOn": "2026-12-31",
   "ldsVersion": "0.9.7",
   "release": "v0.9.7-owner.1",
@@ -23,7 +23,7 @@
   },
   "firstAha": "share of distinct brands held by the three registry neighbourhoods with most brands, computed per selection (default: 35 of 470 brands, 7%, in วงแหวนรามอินทรา · ราชประสงค์–ชิดลม · สยาม); the map opens in the 3D city preset framing those three, clear of the legend, with the rest quiet",
   "focusAndQuiet": {
-    "ownerInstruction": "2026-10-22: show detail only for the focused part; keep the rest quiet; the first view is 3D with the top-3 areas focused; style classy and simplified like an architectural model",
+    "ownerInstruction": "on 2026-10-22, open in architectural 3D highlighting top 3 areas, detailing only the focus",
     "implementation": "app.js focus modes (auto/explicit/none); map-layers.js filled/quiet properties; pins.js context pins; massing.js quiet city tier vs rounded focus tier; camera.js presets; venue-xray.js keeps the venue solid visible on top of the 3D pass; provinces.js frames below zoom 9; quiet neighbourhood labels wait for zoom 13.2 (about 340 neighbourhoods hold optical shops)"
   },
   "geometryAndMetricContract": "one research-master outlet record per row (02_STORES outlet_id); listed vs review cohorts explicit; own / venue / host points and their source roles explicit; distinct brands never summed across areas; a row outside every neighbourhood belongs to none",
