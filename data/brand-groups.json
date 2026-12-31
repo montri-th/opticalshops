@@ -1,0 +1,81 @@
+{
+ "schema": "citymeter-brand-groups/1",
+ "asOf": "2026-12-30",
+ "source": {
+  "th": "ชีตวิจัยบริษัทแม่ของแบรนด์ ทีมวิจัย Landometer อ่าน 30 ธ.ค. 2569 แต่ละแบรนด์มีหน้าอ้างอิงที่ผู้อ่านคนที่สองเปิดแล้วพบข้อความนั้น",
+  "en": "Research sheet of brands’ parent companies, Landometer research team, read 30 Dec 2026; each brand has a page where a second reader found it said"
+ },
+ "brands": 10,
+ "groups": {
+  "OPB-23d04dc816ed8d": {
+   "group": "Washington Optical Group",
+   "th": "วอชิงตัน ออพติคอล กรุ๊ป",
+   "basis": "official page",
+   "source": "WALTZ via JobThai",
+   "url": "https://www.jobthai.com/th/company/116822"
+  },
+  "OPB-401d9b5373c025": {
+   "group": "Top Charoen",
+   "th": "ท็อปเจริญ",
+   "basis": "official page",
+   "source": "EssilorLuxottica – Top Charoen announcement",
+   "url": "https://www.essilorluxottica.com/cap/content/287172/?_iframe=true#page=1"
+  },
+  "OPB-67301798509dd6": {
+   "group": "Top Charoen",
+   "th": "ท็อปเจริญ",
+   "basis": "official page",
+   "source": "True Digital Park",
+   "url": "https://www.truedigitalpark.com/shop/luxoptic-store/111"
+  },
+  "OPB-7dfd980bd9a6ea": {
+   "group": "Paris Miki Holdings",
+   "th": "ปารีส มิกิ",
+   "basis": "other page",
+   "source": "paris-miki.com",
+   "url": "https://www.paris-miki.com/hd/eng/about/os_kogaisya.html"
+  },
+  "OPB-950753db1c3097": {
+   "group": "Central Group",
+   "th": "กลุ่มเซ็นทรัล",
+   "basis": "annual report",
+   "source": "Central Retail – 56-1 One Report",
+   "url": "https://hub.optiwise.io/storage/13/annual-report/2025/crc-ar2025-en.pdf#page=79"
+  },
+  "OPB-99cc12ece01728": {
+   "group": "Lenskart",
+   "th": "เลนส์คาร์ต",
+   "basis": "annual report",
+   "source": "Lenskart consolidated financial statements",
+   "url": "https://static1.lenskart.com/media/desktop/img/July25/31july-pdf/FY25_v2.pdf#page=22"
+  },
+  "OPB-d995b3f022ada0": {
+   "group": "Vision Ventures",
+   "th": "วิชั่น เวนเจอร์ส",
+   "basis": "other page",
+   "source": "lakeshore-capital.com",
+   "url": "https://www.lakeshore-capital.com/selected-stories/"
+  },
+  "OPB-da4f111810377b": {
+   "group": "Lenskart",
+   "th": "เลนส์คาร์ต",
+   "basis": "annual report",
+   "source": "Lenskart FY2026 Audited Financial Statements",
+   "url": "https://assets.lenskart.com/documents/2026/08/04/LenskartSolutions-Thailand-CompanyLimitedAuditedReportandFinancialsFY2026.pdf#page=7"
+  },
+  "OPB-f9fa7ef304762a": {
+   "group": "Top Charoen",
+   "th": "ท็อปเจริญ",
+   "basis": "annual report",
+   "source": "EssilorLuxottica – Interim financial report",
+   "url": "https://media.essilorluxottica.com/cms/caas/v1/media/305772/data/7a106da42fdc16216ff46355a0b2429a/2026-h1-essilorluxottica-en-interim-financial-report-final.pdf#page=5"
+  },
+  "OPB-ff4d2856fcb261": {
+   "group": "Vision Ventures",
+   "th": "วิชั่น เวนเจอร์ส",
+   "basis": "other page",
+   "source": "brandinside.asia",
+   "url": "https://brandinside.asia/vision-ventures-ipo-2027/"
+  }
+ }
+}

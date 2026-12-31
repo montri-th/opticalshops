@@ -194,3 +194,12 @@ python3 -I scripts/export-groups-sheet.py --out <folder outside the repository> 
 - **ไม่ทราบไม่ใช่ศูนย์:** ตำบลที่ไม่มีรายการอ่านเป็นศูนย์เฉพาะเมื่อทุกรายการของอำเภอระบุตำบลได้ ถ้ายังมีรายการที่ระบุไม่ได้ ตำบลนั้นเป็นลายขีด เพราะรายการนั้นอาจอยู่ที่นี่
 - **ตัวชี้วัด:** ทุกระดับนับสาขา แบรนด์ไม่ถูกบวกข้ามพื้นที่
 - **สี:** สเกลจำนวนของหน้านี้เองตามค่าของพื้นที่ในระดับที่เปิด และบอกจำนวนต่อตารางกิโลเมตรของขอบเขตในรายการ (`js/area-level.js`)
+
+## Names, links, buildings and people round a point (release 0.2.17)
+
+- **A name typed.** The list under the search box is made in the browser from the data of this page (`js/find.js`) and from the names of provinces, districts and subdistricts of CityMETER · Administrative Area (`data/market/names.json`). A name written another way, on the other keyboard layout or with a word one or two keys off is still found; a guess stands apart under its own heading. A press opens the view the name means, and nothing in the data changes.
+- **The building of a pin.** While nothing is open, a close view colours the building each point stands in, else the nearest one within 25 m. Footprints are OpenStreetMap, or CityMETER Building V4 where the unit rules say so. It does not confirm that the place occupies that building. CityMETER’s buildings are waited for 2.5 seconds at most; until they come, or when the service does not answer, OpenStreetMap’s are drawn in their place.
+- **Companies behind brands.** `data/brand-groups.json` says which company runs 10 of the brands here, as the research sheet had it on 30 December 2026. Each line keeps the page it came from. Two readers opened the pages, one after the other, and a line stands only where the page says it; no company has confirmed it. A brand without a line has no company named, which does not mean it stands alone.
+- **All the places of one brand or one company.** A view about one of them shows every place it has here and says first how they stand by province. It counts what this page holds under the filters that are on; it is not the whole network of the brand.
+- **People round a point.** About how many people live within a distance of a point comes from CityMETER · Resident: the registered people of November 2026, shared over the buildings that should be homes, in squares of about 180 m. It is an estimate, rounded to two figures. It says nothing about who passes by, who buys, or tenants and workers registered elsewhere.
+- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser. Nothing is sent anywhere.

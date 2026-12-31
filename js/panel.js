@@ -97,7 +97,7 @@ function segmentBars(segmentMix, totalBrands) {
  * focusMode: 'auto' (default — the top areas carry the detail, the rest is quiet),
  * 'explicit' (user-chosen areas) or 'none' (every area in detail).
  */
-export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], areaList = '', boundary = ''}) {
+export function renderOverview({stands = '', insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], areaList = '', boundary = ''}) {
   const unplaced = summary.pos - summary.mapped;
   const count = insight.areas.length;
   const share = insight.totalBrands ? Math.round(insight.share) : 0;
@@ -147,9 +147,10 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
   // Country level: the provinces that hold brands, each a drill-down (the map shows them as frames).
   const provinceList = provinces.length > 1 ? `<section class="panel-section" aria-labelledby="province-title">
     <div class="section-heading">${heading('province', 'จังหวัดที่มีร้านแว่น', 'province-title')}<span class="hint">${num(provinces.length)} จังหวัด</span></div>
-    <ul class="province-list">${provinces.slice(0, 20).map(p => `<li><button type="button" class="province-row" data-action="select-province" data-id="${esc(p.code)}" aria-label="${esc(p.name)} ${num(p.brands)} แบรนด์ ${num(p.pos)} สาขา กดเพื่อดูจังหวัด"><i class="province-swatch" style="background:${esc(p.fill)}" aria-hidden="true"></i><span class="province-name">${esc(p.name)}</span><span class="province-count data-number">${num(p.brands)}<small>แบรนด์ · ${num(p.pos)} สาขา</small></span></button></li>`).join('')}</ul>
+    <ul class="province-list">${provinces.slice(0, 20).map(p => `<li><button type="button" class="province-row" data-action="select-province" data-id="${esc(p.code)}" aria-label="${esc(p.name)} ${num(p.brands)} แบรนด์ ${num(p.pos)} สาขา กดเพื่อดูจังหวัด"><i class="province-swatch" style="background:${esc(p.fill)}" aria-hidden="true"></i><span class="province-name">${esc(p.name)}</span><span class="province-count data-number">${p.places ? `${num(p.pos)}<small>สาขา</small>` : `${num(p.brands)}<small>แบรนด์ · ${num(p.pos)} สาขา</small>`}</span></button></li>`).join('')}</ul>
     ${provinces.length > 20 ? `<p class="hint">อีก ${num(provinces.length - 20)} จังหวัด กดกรอบบนแผนที่หรือเลือกในตัวกรอง</p>` : ''}
   </section>` : '';
+  if (stands) aha = stands;      // one brand or one company: where its places are (js/shell/subject.js)
   const narrowed = mode !== 'none' && count > 0 && summary.pos !== insight.totalPos;
   const metrics = `<section class="metrics" aria-label="${narrowed ? 'ตัวเลขของย่านที่โฟกัส' : 'ตัวเลขรวมของข้อมูลที่เลือก'}">
     ${metricTile(summary.brands, `แบรนด์${narrowed ? ' ในโฟกัส' : ''}`, 'brand')}
@@ -268,6 +269,9 @@ export function renderFilterChips(values, labels) {
   const push = (key, text) => chips.push(`<li><button type="button" class="filter-chip" data-action="clear-filter" data-id="${esc(key)}" aria-label="ล้างตัวกรอง ${esc(text)}"><span>${esc(text)}</span><i aria-hidden="true">×</i></button></li>`);
   if (values.search) push('search', `ค้นหา “${values.search}”`);
   if (values.cohort && values.cohort !== 'listed') push('cohort', labels.cohort[values.cohort] || values.cohort);
+  if (values.brand) push('brand', labels.brand?.[values.brand] || values.brand);
+  if (values.owner) push('owner', values.owner);
+  if (labels.parent) chips.push(`<li><button type="button" class="filter-chip" data-action="open-group" data-value="${esc(labels.parent)}"><span>ทั้งกลุ่ม ${esc(labels.parent)}</span></button></li>`);
   if (values.segment) push('segment', SEGMENTS[values.segment] || values.segment);
   if (values.province) push('province', provinceTh(values.province));
   if (values.channel) push('channel', labels.channel[values.channel] || values.channel);

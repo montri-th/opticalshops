@@ -382,6 +382,7 @@ export default {
     [new RegExp(`^(.+) ${n} แบรนด์ ${n} สาขา กดเพื่อดูจังหวัด$`), (m, t) => `${t.name(m[1])}: ${m[2]} brands, ${m[3]} outlets. Select to open the province`],
     [new RegExp(`^(.+) ${n} แบรนด์ ${n} สาขา$`), (m, t) => `${t.name(m[1])}: ${m[2]} brands, ${m[3]} outlets`],
     [new RegExp(`^(.+): ${n} แบรนด์, ${n} สาขา (กดเพื่อสำรวจย่าน|กดเพื่อดูจังหวัด|กดเพื่อสำรวจ)$`), (m, t) => `${t.name(m[1])}: ${m[2]} brands, ${m[3]} outlets. ${m[4] === 'กดเพื่อดูจังหวัด' ? 'Select to open the province' : 'Select to explore'}`],
+    [new RegExp(`^(.+): ${n} สาขา (กดเพื่อสำรวจย่าน|กดเพื่อดูจังหวัด|กดเพื่อสำรวจ)$`), (m, t) => `${t.name(m[1])}: ${m[2]} ${t.plural(m[2], 'outlet', 'outlets')}. ${m[3] === 'กดเพื่อดูจังหวัด' ? 'Select to open the province' : 'Select to explore'}`],
     [/^แบรนด์ · ([\d,]+) สาขา$/, 'brands · $1 outlets'],
     [new RegExp(`^อีก ${n} จังหวัด กดกรอบบนแผนที่หรือเลือกในตัวกรอง$`), '$1 more provinces: select a frame on the map or choose in the filter'],
     [/^ข้อมูล (.+)$/, (m, t) => `Data ${t.date(m[1])}`],
