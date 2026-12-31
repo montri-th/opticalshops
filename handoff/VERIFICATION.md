@@ -1,5 +1,7 @@
 # Verification record — release 0.2.9 (2026-12-25)
 
+**Release 0.2.18 (2026-12-31, cache tag `20261231-r5`):** citymeter-shell 0.12.0: how much the page is used is counted in totals, without knowing who; a line under the answer says what is counted and turns it off. No data file changes. This demo's own tests pass.
+
 **Release 0.2.17 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, an open record without a point shows the province it is in, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point. New data file: the companies behind 10 brands (`data/brand-groups.json`). This demo's own tests pass.
 
 Contact data and service addresses out of the published files, the province list after a filter change, quotations out of the documents. No row, point or count changes: every outlet, venue, brand and group is the one of 0.2.5.
