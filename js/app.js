@@ -62,7 +62,7 @@ import {placeOutlets, buildLevel, buildAreaProfile, outletsIn, isIn} from './are
 import {renderArea, levelFindingHtml, levelListHtml, levelCardHtml, areaCardHtml, levelLoadingHtml, levelKey, levelBoundary} from './area-panel.js';
 import {PROVINCE_BY_DISTRICT} from './area-rules.js';
 import {createSubareaStore, installSubareaLayers, registerSubareaNames, openedBy, provinceOfCode, districtOfCode, areaName, areaBounds, areaPoints, SUBAREA_FILL_MAX_ZOOM} from './shell/subareas.js';
-import {guardRetainedTiles, mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
+import {guardRetainedTiles, mapBudget, budgetPixelRatio, reloadOnContextLoss, mapTrouble} from './shell/maplibre-guard.js';
 import {pageTitle} from './shell/title.js';
 import {installFinder} from './shell/finder.js';
 import {standsIn, standsHTML, standsCard, subjectHead, companyHead} from './shell/subject.js';
@@ -1207,7 +1207,7 @@ async function startMap() {
     state.mapFailed = true;
     syncBuildingLine();
     el.hidden = false;
-    el.innerHTML = `<p>โหลดแผนที่ไม่สำเร็จ ข้อมูล ตาราง และกราฟยังใช้งานได้</p><p class="hint">${esc(e.message || '')}</p><button type="button" class="btn">ลองโหลดแผนที่ใหม่</button>`;
+    el.innerHTML = `<p>โหลดแผนที่ไม่สำเร็จ ข้อมูล ตาราง และกราฟยังใช้งานได้</p><p class="hint">${esc(mapTrouble(e))}</p><button type="button" class="btn">ลองโหลดแผนที่ใหม่</button>`;
     el.querySelector('button').onclick = event => { event.target.disabled = true; startMap(); };
     console.warn(e);
   }
